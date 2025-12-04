@@ -92,7 +92,7 @@ dotnet add AppHost package Aspire.Hosting.Redis
 
 ```powershell
 # In Infrastructure
-dotnet add backend/src/Infrastructure package Npgsql.EntityFrameworkCore.PostgreSQL
+dotnet add backend/src/Infrastructure package Aspire.Npgsql.EntityFrameworkCore.PostgreSQL
 dotnet add backend/src/Infrastructure package Microsoft.EntityFrameworkCore.Design
 dotnet add backend/src/Infrastructure package Microsoft.Extensions.Configuration.UserSecrets
 dotnet add backend/src/Infrastructure package Aspire.StackExchange.Redis.DistributedCaching
@@ -101,6 +101,7 @@ dotnet add backend/src/Infrastructure package Aspire.StackExchange.Redis.Distrib
 dotnet add backend/src/Application package MediatR
 dotnet add backend/src/Application package FluentValidation
 dotnet add backend/src/Application package AutoMapper.Extensions.Microsoft.DependencyInjection
+dotnet add backend/src/Application package Microsoft.Extensions.Hosting.Abstractions
 
 # In Api
 dotnet add backend/src/Api package Swashbuckle.AspNetCore
@@ -128,10 +129,32 @@ npm install @angular-eslint/builder @angular-eslint/eslint-plugin @angular-eslin
 - **PostgreSQL**: Add as a resource in Aspire, with volume mapping for data persistence.
 - **Angular Frontend**: Add as a project or static site in Aspire.
 - **Environment Variables**:
-  - `ConnectionStrings__Default`: PostgreSQL connection string
+  - `ConnectionStrings__TodoAppDb`: PostgreSQL connection string
   - `Jwt__Key`, `Jwt__Issuer`, `Jwt__Audience`
-- **Secrets**: Use Aspire secrets or user-secrets for sensitive data.
+- **Secrets**: Use Aspire secrets.
 
+set secret value:
+```powershell
+cd AppHost
+# Generate the key
+[Guid]::NewGuid().ToString()
+# Save it to User Secrets
+dotnet user-secrets set "Parameters:Jwt-Key" "d8a9b2c3-4e5f-6a7b-8c9d-0e1f2a3b4c5d"
+```
+
+```json
+// Api's appsettings.json
+{
+  "ConnectionStrings": {
+    "TodoAppDb": ""
+  },
+  "Jwt": {
+    "Key": "",
+    "Issuer": "",
+    "Audience": ""
+  }
+}
+```
 ---
 
 ### 5. Step-by-Step Implementation Guide
