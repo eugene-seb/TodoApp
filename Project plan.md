@@ -10,11 +10,11 @@ This plan details a reusable, clean-architecture Todo App template using ASP.NET
 
 - **/src**
   - **/Domain**: Entities, interfaces (pure business logic)
-    - `Entities/Task.cs`, `Entities/User.cs`
+    - `Entities/TaskTodo.cs`, `Entities/User.cs`
     - `Interfaces/IUserRepository.cs`, etc.
   - **/Application**: DTOs, validators, handlers (vertical slices)
-    - `Features/Tasks/`
-      - `CreateTask.cs`, `GetTasks.cs`, etc.
+    - `Features/TaskTodos/`
+      - `CreateTaskTodo.cs`, `GetTaskTodos.cs`, etc.
     - `Features/Auth/`
       - `Login.cs`, `Register.cs`, etc.
     - `Common/` (DTOs, validators)
@@ -24,7 +24,7 @@ This plan details a reusable, clean-architecture Todo App template using ASP.NET
     - `Auth/`
       - `JwtService.cs`, `RefreshTokenStore.cs`
   - **/Api**: Minimal API endpoints, grouped by feature
-    - `Features/TasksEndpoints.cs`
+    - `Features/TaskTodosEndpoints.cs`
     - `Features/AuthEndpoints.cs`
     - `Program.cs`, `appsettings.json`
     - `Middlewares/` (error handling, problem details)
@@ -32,7 +32,7 @@ This plan details a reusable, clean-architecture Todo App template using ASP.NET
 
 #### Frontend (`/frontend`)
 - **/src/app**
-  - **/features/tasks**: List, add/edit, service, models
+  - **/features/taskTodos**: List, add/edit, service, models
   - **/features/auth**: Login, register, service
   - **/core**: Http client, interceptors, loading, error handler
   - **/shared**: UI components, pipes, etc.
@@ -93,7 +93,10 @@ dotnet add AppHost package Aspire.Hosting.Redis
 ```powershell
 # In Infrastructure
 dotnet add backend/src/Infrastructure package Aspire.Npgsql.EntityFrameworkCore.PostgreSQL
+dotnet add backend/src/Infrastructure package Microsoft.EntityFrameworkCore
 dotnet add backend/src/Infrastructure package Microsoft.EntityFrameworkCore.Design
+dotnet add backend/src/Infrastructure package Microsoft.AspNetCore.Identity
+dotnet add backend/src/Infrastructure package Microsoft.AspNetCore.Identity.EntityFrameworkCore
 dotnet add backend/src/Infrastructure package Microsoft.Extensions.Configuration.UserSecrets
 dotnet add backend/src/Infrastructure package Aspire.StackExchange.Redis.DistributedCaching
 
@@ -161,11 +164,11 @@ dotnet user-secrets set "Parameters:Jwt-Key" "d8a9b2c3-4e5f-6a7b-8c9d-0e1f2a3b4c
 
 #### Backend
 1. **Create solution and projects** as above.
-2. **Define domain entities** (`Task`, `User`) in `/Domain/Entities`.
-3. **Create DTOs, validators, handlers** in `/Application/Features/Tasks` and `/Features/Auth`.
+2. **Define domain entities** (`TaskTodo`, `User`) in `/Domain/Entities`.
+3. **Create DTOs, validators, handlers** in `/Application/Features/TaskTodos` and `/Features/Auth`.
 4. **Configure EF Core** in `/Infrastructure/Persistence/AppDbContext.cs`.
 5. **Implement JWT authentication** in `/Infrastructure/Auth`.
-6. **Setup minimal API endpoints** in `/Api/Features/TasksEndpoints.cs`, `/Features/AuthEndpoints.cs`.
+6. **Setup minimal API endpoints** in `/Api/Features/TaskTodosEndpoints.cs`, `/Features/AuthEndpoints.cs`.
 7. **Add global error handling** middleware.
 8. **Configure Swagger** with JWT support.
 9. **Add API versioning**.
@@ -237,18 +240,18 @@ dotnet ef database update --project backend/src/Infrastructure --startup-project
 }
 ```
 
-#### Sample Minimal API Endpoint (`TasksEndpoints.cs`)
+#### Sample Minimal API Endpoint (`TaskTodosEndpoints.cs`)
 ```csharp
-app.MapPost("/api/tasks", async (CreateTaskDto dto, IMediator mediator) =>
+app.MapPost("/api/tasktodos", async (CreateTaskTodoDto dto, IMediator mediator) =>
 {
-    var result = await mediator.Send(new CreateTask.Command(dto));
-    return Results.Created($"/api/tasks/{result.Id}", result);
+    var result = await mediator.Send(new CreateTaskTodo.Command(dto));
+    return Results.Created($"/api/tasktodos/{result.Id}", result);
 })
 .RequireAuthorization();
 ```
 
 #### PostgreSQL Table (EF Core Migration)
-- `Tasks`: id (PK), title, description, completed, createdAt, updatedAt, userId (FK)
+- `TaskTodos`: id (PK), title, description, completed, createdAt, updatedAt, userId (FK)
 - `Users`: id (PK), username, passwordHash, refreshTokens
 
 ---
