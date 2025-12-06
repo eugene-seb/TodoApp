@@ -70,7 +70,7 @@ public class TodoAppDbContext : IdentityDbContext<IdentityUser>
                 .HasMaxLength(1000);
 
             entity
-                .Property(t => t.completed)
+                .Property(t => t.Completed)
                 .IsRequired();
 
             entity
@@ -99,7 +99,7 @@ public class TodoAppDbContext : IdentityDbContext<IdentityUser>
                     Id = 1,
                     Title = "Task 1 todo",
                     Description = "A lot to do",
-                    completed = false,
+                    Completed = false,
                     Priority = Priority.HIGH,
                     UserAccountId = 1
                 }

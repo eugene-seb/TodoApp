@@ -9,9 +9,9 @@ public class TaskTodo
 
     public required string Title { get; set; }
 
-    public string? Description { get; set; } = string.Empty;
+    public string? Description { get; set; }
 
-    public bool completed { get; set; }
+    public bool Completed { get; set; }
 
     [Column(TypeName = "nvarchar(20)")]
     public required Priority Priority { get; set; } = Priority.Low;
