@@ -1,5 +1,6 @@
 using Application;
 using Infrastructure;
+using Infrastructure.Data;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -13,6 +14,6 @@ app.MapDefaultEndpoints();
 
 app.UseHttpsRedirection();
 
-//await app.MigrateDbAsync();
+await app.MigrateSchemaAsync();
 
 app.Run();

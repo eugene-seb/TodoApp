@@ -1,4 +1,6 @@
+using Application.Interfaces.IRepositories;
 using Infrastructure.Data;
+using Infrastructure.Repositories;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -38,8 +40,8 @@ public static class Extensions
 
         // Register repositories and UnitOfWork
         builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
-        //builder.Services.AddScoped<IUserAccountRepository, UserAccountRepository>();
-        //builder.Services.AddScoped<ITaskTodoRepository, TaskTodoRepository>();
+        builder.Services.AddScoped<IUserAccountRepository, UserAccountRepository>();
+        builder.Services.AddScoped<ITaskTodoRepository, TaskTodoRepository>();
 
         return builder;
     }
