@@ -8,8 +8,8 @@ public static class Extensions
 {
     public static IHostApplicationBuilder AddApplicationLayer(this IHostApplicationBuilder builder)
     {
-        //builder.Services.AddAutoMapper(typeof(MappingProfiles).Assembly);
-        
+        builder.Services.AddAutoMapper(typeof(MappingProfiles).Assembly);
+
         return builder;
     }
 }
