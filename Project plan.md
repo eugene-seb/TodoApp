@@ -40,7 +40,7 @@ This plan details a reusable, clean-architecture Todo App template using ASP.NET
 
 #### AppHost (`/AppHost`)
 - **/aspire.AppHost**: Compose API, Angular, PostgreSQL
-- **/docker**: Dockerfiles, compose files if needed
+- **/docker**: Dockerfile
 
 ---
 
@@ -163,23 +163,26 @@ dotnet user-secrets set "Parameters:Jwt-Key" "d8a9b2c3-4e5f-6a7b-8c9d-0e1f2a3b4c
 ### 5. Step-by-Step Implementation Guide
 
 #### Backend
-1. **Create solution and projects** as above.
-2. **Define domain entities** (`TaskTodo`, `User`) in `/Domain/Entities`.
-3. **Create DTOs, validators, handlers** in `/Application/Features/TaskTodos` and `/Features/Auth`.
-4. **Configure EF Core** in `/Infrastructure/Persistence/AppDbContext.cs`.
-5. **Implement JWT authentication** in `/Infrastructure/Auth`.
+1. **Create the solution and projects** following the steps above.
+2. **Define the domain layer** (`TaskTodo`, `User`) in `/Domain/Entities` + necessary enums.
+3. **Define the infrastructure layer:** Repositories, DbContext, Extensions
+4. **Define the application layer:** 
+  - Interfaces, DTOs, Validators, MappingProfiles
+  - Handlers in `/Application/Features/TaskTodos` and `/Features/Auth`.
+5. **Implement JWT authentication** in `/Infrastructure/Auth`. (Extensions)
 6. **Setup minimal API endpoints** in `/Api/Features/TaskTodosEndpoints.cs`, `/Features/AuthEndpoints.cs`.
 7. **Add global error handling** middleware.
 8. **Configure Swagger** with JWT support.
 9. **Add API versioning**.
-10. **Run migrations** and test API:
-```powershell
-# Add EF Core migrations
-dotnet tool install --global dotnet-ef
-# Migration
-dotnet ef migrations add InitialCreate --project backend/src/Infrastructure --startup-project backend/src/Api
-dotnet ef database update --project backend/src/Infrastructure --startup-project backend/src/Api
-```
+10. **Run migrations:**
+  ```powershell
+  # Add EF Core migrations
+  dotnet tool install --global dotnet-ef
+  # Migration
+  dotnet ef migrations add InitialCreate --project backend/src/Infrastructure --startup-project backend/src/Api
+  dotnet ef database update --project backend/src/Infrastructure --startup-project backend/src/Api
+  ```
+11. **10. **Test API**
 
 #### Frontend
 1. **Generate Angular app** with routing and standalone components.
@@ -271,6 +274,4 @@ app.MapPost("/api/tasktodos", async (CreateTaskTodoDto dto, IMediator mediator) 
 
 ### Further Considerations
 
-1. Would you like a sample GitHub Actions CI/CD workflow?
-2. Should the template include Dockerfiles for API and frontend for standalone use?
-3. Do you want sample test files for backend and frontend included?
+1. GitHub Actions CI/CD workflow
