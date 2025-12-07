@@ -102,7 +102,7 @@ dotnet add backend/src/Infrastructure package Aspire.StackExchange.Redis.Distrib
 
 # In Application
 dotnet add backend/src/Application package MediatR
-dotnet add backend/src/Application package FluentValidation
+dotnet add backend/src/Application package FluentValidation.AspNetCore
 dotnet add backend/src/Application package AutoMapper.Extensions.Microsoft.DependencyInjection
 dotnet add backend/src/Application package Microsoft.Extensions.Hosting.Abstractions
 
