@@ -17,22 +17,22 @@ public class UserAccountRepository: IUserAccountRepository
         _logger = logger;
     }
 
-    public async Task<IEnumerable<UserAccount>> GetAllAsync()
+    public async Task<IEnumerable<UserAccount>> GetAllAsync(CancellationToken cancellationToken)
     {
-        return await _context.UserAccounts.ToListAsync();
+        return await _context.UserAccounts.ToListAsync(cancellationToken);
     }
 
-    public async Task<UserAccount?> GetByIdAsync(int id)
+    public async Task<UserAccount?> GetByIdAsync(int id, CancellationToken cancellationToken)
     {
-        return await _context.UserAccounts.FindAsync(id);
+        return await _context.UserAccounts.FindAsync(id, cancellationToken);
     }
 
-    public async Task<UserAccount> AddAsync(UserAccount userAccount)
+    public async Task<UserAccount> AddAsync(UserAccount userAccount, CancellationToken cancellationToken)
     {
         try
         {
-            await _context.UserAccounts.AddAsync(userAccount);
-            await _context.SaveChangesAsync();
+            await _context.UserAccounts.AddAsync(userAccount, cancellationToken);
+            await _context.SaveChangesAsync(cancellationToken);
             
             return userAccount;
         }
@@ -43,12 +43,12 @@ public class UserAccountRepository: IUserAccountRepository
         }
     }
 
-    public async Task UpdateAsync(UserAccount userAccount)
+    public async Task UpdateAsync(UserAccount userAccount, CancellationToken cancellationToken)
     {
         try
         {
             _context.UserAccounts.Update(userAccount);
-            await _context.SaveChangesAsync();
+            await _context.SaveChangesAsync(cancellationToken);
         }
         catch (Exception ex)
         {
@@ -57,16 +57,16 @@ public class UserAccountRepository: IUserAccountRepository
         }
     }
 
-    public async Task DeleteAsync(int id)
+    public async Task DeleteAsync(int id, CancellationToken cancellationToken)
     {
         try
         {
-            var userAccount = await _context.UserAccounts.FindAsync(id);
+            var userAccount = await _context.UserAccounts.FindAsync(id, cancellationToken);
 
             if (userAccount is not null)
             {
                 _context.UserAccounts.Remove(userAccount);
-                await _context.SaveChangesAsync();
+                await _context.SaveChangesAsync(cancellationToken);
             }
         }
         catch (Exception ex)

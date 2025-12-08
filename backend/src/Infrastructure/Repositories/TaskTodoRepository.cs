@@ -17,26 +17,35 @@ public class TaskTodoRepository : ITaskTodoRepository
         _logger = logger;
     }
 
-    public async Task<IEnumerable<TaskTodo>> GetAllAsync()
+    public async Task<IEnumerable<TaskTodo>> GetAllAsync(bool? completed, string? priority, string? search, CancellationToken cancellationToken)
+    {
+        var query = _context.TaskTodos.AsQueryable();
+
+        if (completed is not null)
+            query = query.Where(t => t.Completed == completed);
+
+        if (!string.IsNullOrEmpty(priority))
+            query = query.Where(t => t.Priority.ToString() == priority);
+
+        if (!string.IsNullOrEmpty(search))
+            query = query.Where(t => t.Title.Contains(search));
+
+        return await query.ToListAsync(cancellationToken);
+    }
+
+    public async Task<TaskTodo?> GetByIdAsync(int id, CancellationToken cancellationToken)
     {
         return await _context.TaskTodos
                     .Include(t => t.UserAccount)
-                    .ToListAsync();
+                    .FirstOrDefaultAsync(t => t.Id == id, cancellationToken);
     }
 
-    public async Task<TaskTodo?> GetByIdAsync(int id)
-    {
-        return await _context.TaskTodos
-                    .Include(t => t.UserAccount)
-                    .FirstOrDefaultAsync(t => t.Id == id);
-    }
-
-    public async Task<TaskTodo> AddAsync(TaskTodo taskTodo)
+    public async Task<TaskTodo> AddAsync(TaskTodo taskTodo, CancellationToken cancellationToken)
     {
         try
         {
-            await _context.TaskTodos.AddAsync(taskTodo);
-            await _context.SaveChangesAsync();
+            await _context.TaskTodos.AddAsync(taskTodo, cancellationToken);
+            await _context.SaveChangesAsync(cancellationToken);
 
             return taskTodo;
         }
@@ -47,12 +56,12 @@ public class TaskTodoRepository : ITaskTodoRepository
         }
     }
 
-    public async Task UpdateAsync(TaskTodo taskTodo)
+    public async Task UpdateAsync(TaskTodo taskTodo, CancellationToken cancellationToken)
     {
         try
         {
             _context.TaskTodos.Update(taskTodo);
-            await _context.SaveChangesAsync();
+            await _context.SaveChangesAsync(cancellationToken);
         }
         catch (Exception ex)
         {
@@ -61,15 +70,15 @@ public class TaskTodoRepository : ITaskTodoRepository
         }
     }
 
-    public async Task DeleteAsync(int id)
+    public async Task DeleteAsync(int id, CancellationToken cancellationToken)
     {
         try
         {
-            var taskTodo = await _context.TaskTodos.FindAsync(id);
+            var taskTodo = await _context.TaskTodos.FindAsync(id, cancellationToken);
             if (taskTodo is not null)
             {
                 _context.TaskTodos.Remove(taskTodo);
-                await _context.SaveChangesAsync();
+                await _context.SaveChangesAsync(cancellationToken);
             }
         }
         catch (Exception ex)
