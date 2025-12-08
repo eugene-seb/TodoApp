@@ -1,4 +1,3 @@
-using Application.DTOs.UserAccountDtos;
 using Application.Validators.TaskTodoValidators;
 using Application.Validators.UserAccountValidators;
 using FluentValidation;
@@ -12,15 +11,16 @@ public static class Extensions
 {
     public static IHostApplicationBuilder AddApplicationLayer(this IHostApplicationBuilder builder)
     {
-        builder.Services.AddAutoMapper(typeof(MappingProfiles).Assembly);
+        builder.Services
+            .AddAutoMapper(typeof(MappingProfiles).Assembly)
 
-        // Enable the use of FluentValidation validators
-        builder.Services.AddFluentValidationAutoValidation();
-        // Register the validators in the DI container
-        builder.Services.AddValidatorsFromAssemblyContaining<CreateUserAccountDtoValidator>();
-        builder.Services.AddValidatorsFromAssemblyContaining<UpdateUserAccountDtoValidator>();
-        builder.Services.AddValidatorsFromAssemblyContaining<CreateTaskTodoDtoValidator>();
-        builder.Services.AddValidatorsFromAssemblyContaining<UpdateTaskTodoDtoValidator>();
+            // Enable the use of FluentValidation validators
+            .AddFluentValidationAutoValidation()
+            // Register the validators in the DI container
+            .AddValidatorsFromAssemblyContaining<CreateUserAccountDtoValidator>()
+            .AddValidatorsFromAssemblyContaining<UpdateUserAccountDtoValidator>()
+            .AddValidatorsFromAssemblyContaining<CreateTaskTodoDtoValidator>()
+            .AddValidatorsFromAssemblyContaining<UpdateTaskTodoDtoValidator>();
 
         return builder;
     }

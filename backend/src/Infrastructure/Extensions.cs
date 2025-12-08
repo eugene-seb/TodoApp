@@ -39,9 +39,10 @@ public static class Extensions
             .AddDefaultTokenProviders();
 
         // Register repositories and UnitOfWork
-        builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
-        builder.Services.AddScoped<IUserAccountRepository, UserAccountRepository>();
-        builder.Services.AddScoped<ITaskTodoRepository, TaskTodoRepository>();
+        builder.Services
+            .AddScoped<IUnitOfWork, UnitOfWork>()
+            .AddScoped<IUserAccountRepository, UserAccountRepository>()
+            .AddScoped<ITaskTodoRepository, TaskTodoRepository>();
 
         return builder;
     }

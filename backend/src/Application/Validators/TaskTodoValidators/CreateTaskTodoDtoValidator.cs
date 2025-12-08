@@ -1,6 +1,4 @@
-using System;
 using Application.DTOs.TaskTodoDtos;
-using Domain.Enums;
 using FluentValidation;
 
 namespace Application.Validators.TaskTodoValidators;

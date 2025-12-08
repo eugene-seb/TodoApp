@@ -1,4 +1,3 @@
-using System;
 using Application.DTOs.UserAccountDtos;
 using FluentValidation;
 

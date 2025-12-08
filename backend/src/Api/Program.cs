@@ -4,9 +4,10 @@ using Infrastructure.Data;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.AddInfrastructureLayer();
-builder.AddServiceDefaults();
-builder.AddApplicationLayer();
+builder
+    .AddInfrastructureLayer()
+    .AddServiceDefaults()
+    .AddApplicationLayer();
 
 var app = builder.Build();
 
