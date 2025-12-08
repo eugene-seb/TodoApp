@@ -11,6 +11,4 @@ public class UserAccountDto
     public string? LastName { get; set; } = string.Empty;
 
     public DateTime CreatedAt { get; set; }
-
-    public virtual IEnumerable<TaskTodo> TaskTodos { get; set; } = new List<TaskTodo>();
 }

@@ -9,8 +9,7 @@ public class MappingProfiles : Profile
 {
     public MappingProfiles()
     {
-        CreateMap<UserAccount, UserAccountDto>()
-            .ForMember(dest => dest.TaskTodos, opt => opt.MapFrom(src => src.TaskTodos));
+        CreateMap<UserAccount, UserAccountDto>();
 
         CreateMap<TaskTodo, TaskTodoDto>();
     }
