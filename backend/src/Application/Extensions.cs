@@ -1,3 +1,4 @@
+using Application.Handlers.TaskTodoHandlers;
 using Application.Validators.TaskTodoValidators;
 using Application.Validators.UserAccountValidators;
 using FluentValidation;
@@ -20,7 +21,10 @@ public static class Extensions
             .AddValidatorsFromAssemblyContaining<CreateUserAccountDtoValidator>()
             .AddValidatorsFromAssemblyContaining<UpdateUserAccountDtoValidator>()
             .AddValidatorsFromAssemblyContaining<CreateTaskTodoDtoValidator>()
-            .AddValidatorsFromAssemblyContaining<UpdateTaskTodoDtoValidator>();
+            .AddValidatorsFromAssemblyContaining<UpdateTaskTodoDtoValidator>()
+            
+            // Register the handlers in the DI container
+            .AddMediatR(cfg => cfg.RegisterServicesFromAssemblyContaining<GetTaskTodoByIdHandler>());
 
         return builder;
     }
