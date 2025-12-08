@@ -14,7 +14,7 @@ public class UpdateTaskTodoDtoValidator : AbstractValidator<UpdateTaskTodoDto>
         RuleFor(t => t.Description)
             .MaximumLength(1000);
 
-        RuleFor(t => t.completed)
+        RuleFor(t => t.Completed)
             .NotNull();
 
         RuleFor(t => t.Priority)
