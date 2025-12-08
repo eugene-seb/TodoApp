@@ -8,45 +8,48 @@ This plan details a reusable, clean-architecture Todo App template using ASP.NET
 
 #### Backend (`/backend`) | `Domain -> Application -> Infrastructure -> Api`
 
-- **/src**
-  - **/Domain**: Entities, interfaces (pure business logic)
-    - `Entities/TaskTodo.cs`, `Entities/User.cs`
-    - `Interfaces/IUserRepository.cs`, etc.
-  - **/Application**: DTOs, validators, handlers (vertical slices)
-    - `Features/TaskTodos/`
-      - `CreateTaskTodo.cs`, `GetTaskTodos.cs`, etc.
-    - `Features/Auth/`
-      - `Login.cs`, `Register.cs`, etc.
-    - `Common/` (DTOs, validators)
-  - **/Infrastructure**: EF Core, PostgreSQL, JWT, repositories
-    - `Persistence/`
-      - `AppDbContext.cs`, migrations
-    - `Auth/`
-      - `JwtService.cs`, `RefreshTokenStore.cs`
-  - **/Api**: Minimal API endpoints, grouped by feature
-    - `Features/TaskTodosEndpoints.cs`
-    - `Features/AuthEndpoints.cs`
-    - `Program.cs`, `appsettings.json`
-    - `Middlewares/` (error handling, problem details)
-- **/tests**: Unit/integration tests
+-   **/src**
+    -   **/Domain**: Entities, interfaces (pure business logic)
+        -   `Entities/TaskTodo.cs`, `Entities/User.cs`
+        -   `Interfaces/IUserRepository.cs`, etc.
+    -   **/Application**: DTOs, validators, handlers (vertical slices)
+        -   `Features/TaskTodos/`
+            -   `CreateTaskTodo.cs`, `GetTaskTodos.cs`, etc.
+        -   `Features/Auth/`
+            -   `Login.cs`, `Register.cs`, etc.
+        -   `Common/` (DTOs, validators)
+    -   **/Infrastructure**: EF Core, PostgreSQL, JWT, repositories
+        -   `Persistence/`
+            -   `AppDbContext.cs`, migrations
+        -   `Auth/`
+            -   `JwtService.cs`, `RefreshTokenStore.cs`
+    -   **/Api**: Minimal API endpoints, grouped by feature
+        -   `Features/TaskTodosEndpoints.cs`
+        -   `Features/AuthEndpoints.cs`
+        -   `Program.cs`, `appsettings.json`
+        -   `Middlewares/` (error handling, problem details)
+-   **/tests**: Unit/integration tests
 
 #### Frontend (`/frontend`)
-- **/src/app**
-  - **/features/taskTodos**: List, add/edit, service, models
-  - **/features/auth**: Login, register, service
-  - **/core**: Http client, interceptors, loading, error handler
-  - **/shared**: UI components, pipes, etc.
-- **/environments**: API URLs, config
+
+-   **/src/app**
+    -   **/features/taskTodos**: List, add/edit, service, models
+    -   **/features/auth**: Login, register, service
+    -   **/core**: Http client, interceptors, loading, error handler
+    -   **/shared**: UI components, pipes, etc.
+-   **/environments**: API URLs, config
 
 #### AppHost (`/AppHost`)
-- **/aspire.AppHost**: Compose API, Angular, PostgreSQL
-- **/docker**: Dockerfile
+
+-   **/aspire.AppHost**: Compose API, Angular, PostgreSQL
+-   **/docker**: Dockerfile
 
 ---
 
 ### 2. Project creation
 
 #### Backend
+
 ```powershell
 # Create solution and projects
 dotnet new sln -n TodoApp
@@ -63,12 +66,14 @@ dotnet add backend/src/Api reference backend/src/Application backend/src/Infrast
 ```
 
 #### Frontend
+
 ```powershell
 # Create Angular app
 npm create @angular@20 frontend
 ```
 
 #### AppHost
+
 ```powershell
 # Create Aspire AppHost
 dotnet new aspire-apphost -n AppHost
@@ -128,15 +133,16 @@ npm install @angular-eslint/builder @angular-eslint/eslint-plugin @angular-eslin
 
 ### 4. Aspire AppHost Setup
 
-- **API Service**: Add as a project reference in Aspire.
-- **PostgreSQL**: Add as a resource in Aspire, with volume mapping for data persistence.
-- **Angular Frontend**: Add as a project or static site in Aspire.
-- **Environment Variables**:
-  - `ConnectionStrings__TodoAppDb`: PostgreSQL connection string
-  - `Jwt__Key`, `Jwt__Issuer`, `Jwt__Audience`
-- **Secrets**: Use Aspire secrets.
+-   **API Service**: Add as a project reference in Aspire.
+-   **PostgreSQL**: Add as a resource in Aspire, with volume mapping for data persistence.
+-   **Angular Frontend**: Add as a project or static site in Aspire.
+-   **Environment Variables**:
+    -   `ConnectionStrings__TodoAppDb`: PostgreSQL connection string
+    -   `Jwt__Key`, `Jwt__Issuer`, `Jwt__Audience`
+-   **Secrets**: Use Aspire secrets.
 
 set secret value:
+
 ```powershell
 cd AppHost
 # Generate the key
@@ -148,43 +154,96 @@ dotnet user-secrets set "Parameters:Jwt-Key" "d8a9b2c3-4e5f-6a7b-8c9d-0e1f2a3b4c
 ```json
 // Api's appsettings.json
 {
-  "ConnectionStrings": {
-    "TodoAppDb": ""
-  },
-  "Jwt": {
-    "Key": "",
-    "Issuer": "",
-    "Audience": ""
-  }
+    "ConnectionStrings": {
+        "TodoAppDb": ""
+    },
+    "Jwt": {
+        "Key": "",
+        "Issuer": "",
+        "Audience": ""
+    }
 }
 ```
+
 ---
 
 ### 5. Step-by-Step Implementation Guide
 
 #### Backend
+
 1. **Create the solution and projects** following the steps above.
-2. **Define the domain layer** (`TaskTodo`, `User`) in `/Domain/Entities` + necessary enums.
-3. **Define the infrastructure layer:** Repositories, DbContext, Extensions
-4. **Define the application layer:** 
-  - Interfaces, DTOs, Validators, MappingProfiles
-  - Handlers in `/Application/Features/TaskTodos` and `/Features/Auth`.
-5. **Implement JWT authentication** in `/Infrastructure/Auth`. (Extensions)
-6. **Setup minimal API endpoints** in `/Api/Features/TaskTodosEndpoints.cs`, `/Features/AuthEndpoints.cs`.
-7. **Add global error handling** middleware.
+2. **Define the domain layer**
+
+-   Create entities (`TaskTodo`, `User`) and enums in `/Domain/Entities`.
+
+3. **Define the infrastructure layer:**
+
+-   Implement repositories, DbContext, and extension methods in `/Infrastructure`.
+
+4. **Define the application layer:**
+
+-   Add interfaces, DTOs, validators, mapping profiles.
+-   Implement handlers
+
+5. **Implement JWT authentication**
+
+-   Add authentication logic in `/Infrastructure/Auth` and related extensions.
+
+6. **Setup Controlllers**
+7. **Add global error handling** in `/Api/Middlewares`.
 8. **Configure Swagger** with JWT support.
-9. **Add API versioning**.
-10. **Run migrations:**
-  ```powershell
-  # Add EF Core migrations
-  dotnet tool install --global dotnet-ef
-  # Migration
-  dotnet ef migrations add InitialCreate --project backend/src/Infrastructure --startup-project backend/src/Api
-  dotnet ef database update --project backend/src/Infrastructure --startup-project backend/src/Api
-  ```
-11. **10. **Test API**
+
+-   Enable API documentation and authentication testing.
+
+9. **Run migrations:**
+
+```powershell
+# Add EF Core migrations
+dotnet tool install --global dotnet-ef
+# Migration
+dotnet ef migrations add InitialCreate --project backend/src/Infrastructure --startup-project backend/src/Api
+dotnet ef database update --project backend/src/Infrastructure --startup-project backend/src/Api
+```
+
+10. **Test API**
+
+---
+
+#### Essential Backend Features
+
+-   **CRUD Operations**
+    -   Create: Add new todo items.
+    -   Read: Get all todos, get by ID, get by filter.
+    -   Update: Edit existing todos.
+    -   Delete: Remove todos.
+-   **Authentication & Authorization**
+    -   User registration and login.
+    -   Restrict access so users can only manage their own todos.
+-   **Validation**
+    -   Validate input data for all endpoints (e.g., required fields, valid dates).
+-   **Error Handling**
+    -   Consistent error responses for not found, validation errors, unauthorized, etc.
+-   **Paging, Filtering, Sorting**
+    -   Support for paging (page/size), filtering (by status, priority), and sorting (by date, etc.).
+-   **Unit & Integration Testing**
+    -   Tests for handlers, controllers, and repositories.
+-   **OpenAPI/Swagger Documentation**
+    -   Auto-generated API docs for easy testing and integration.
+-   **DTOs and Mapping**
+    -   Use DTOs for all API responses and requests to avoid exposing domain models directly.
+-   **Logging**
+    -   Log important actions and errors.
+-   **Caching** (optional)
+    -   Cache frequently accessed data for performance.
+-   **Rate Limiting & Security**
+    -   Protect API from abuse and common vulnerabilities.
+-   **Deployment & CI/CD**
+    -   Scripts or pipelines for building, testing, and deploying the app.
+
+---
 
 #### Frontend
+
 1. **Generate Angular app** with routing and standalone components.
 2. **Create feature folders** for tasks and auth.
 3. **Implement models, services, and components** for tasks and auth.
@@ -194,6 +253,7 @@ dotnet user-secrets set "Parameters:Jwt-Key" "d8a9b2c3-4e5f-6a7b-8c9d-0e1f2a3b4c
 7. **Run and test frontend**.
 
 #### AppHost
+
 1. **Create Aspire AppHost**.
 2. **Add API, Angular, and PostgreSQL** as services/resources.
 3. **Configure environment variables and secrets**.
@@ -204,46 +264,48 @@ dotnet user-secrets set "Parameters:Jwt-Key" "d8a9b2c3-4e5f-6a7b-8c9d-0e1f2a3b4c
 
 ### 6. Best Practices
 
-- Use **feature folders** for vertical slices.
-- Apply **SOLID** and **DRY** principles.
-- Use **async/await** everywhere.
-- Add **unit/integration tests**.
-- Use **ESLint/Prettier** for Angular, **EditorConfig** for .NET.
-- Use **PascalCase** for C#, **camelCase** for TypeScript.
-- Store secrets securely (Aspire secrets, user-secrets).
-- Use **problem details** for error responses.
+-   Use **feature folders** for vertical slices.
+-   Apply **SOLID** and **DRY** principles.
+-   Use **async/await** everywhere.
+-   Add **unit/integration tests**.
+-   Use **ESLint/Prettier** for Angular, **EditorConfig** for .NET.
+-   Use **PascalCase** for C#, **camelCase** for TypeScript.
+-   Store secrets securely (Aspire secrets, user-secrets).
+-   Use **problem details** for error responses.
 
 ---
 
 ### 7. Optional Improvements
 
-- Add **Redis** for caching.
-- Integrate **Serilog** for logging.
-- Add **OpenTelemetry** for metrics/tracing.
-- Implement **health checks** endpoint.
-- Add **rate limiting** middleware.
+-   Add **Redis** for caching.
+-   Integrate **Serilog** for logging.
+-   Add **OpenTelemetry** for metrics/tracing.
+-   Implement **health checks** endpoint.
+-   Add **rate limiting** middleware.
 
 ---
 
 ### 8. Key File Examples
 
 #### `appsettings.json` (API)
+
 ```json
 {
-  "ConnectionStrings": {
-    "Default": "Host=localhost;Database=todoapp;Username=postgres;Password=yourpassword"
-  },
-  "Jwt": {
-    "Key": "your-very-strong-secret",
-    "Issuer": "TodoApp",
-    "Audience": "TodoAppUsers",
-    "AccessTokenLifetimeMinutes": 15,
-    "RefreshTokenLifetimeDays": 7
-  }
+    "ConnectionStrings": {
+        "Default": "Host=localhost;Database=todoapp;Username=postgres;Password=yourpassword"
+    },
+    "Jwt": {
+        "Key": "your-very-strong-secret",
+        "Issuer": "TodoApp",
+        "Audience": "TodoAppUsers",
+        "AccessTokenLifetimeMinutes": 15,
+        "RefreshTokenLifetimeDays": 7
+    }
 }
 ```
 
 #### Sample Minimal API Endpoint (`TaskTodosEndpoints.cs`)
+
 ```csharp
 app.MapPost("/api/tasktodos", async (CreateTaskTodoDto dto, IMediator mediator) =>
 {
@@ -254,8 +316,9 @@ app.MapPost("/api/tasktodos", async (CreateTaskTodoDto dto, IMediator mediator) 
 ```
 
 #### PostgreSQL Table (EF Core Migration)
-- `TaskTodos`: id (PK), title, description, completed, createdAt, updatedAt, userId (FK)
-- `Users`: id (PK), username, passwordHash, refreshTokens
+
+-   `TaskTodos`: id (PK), title, description, completed, createdAt, updatedAt, userId (FK)
+-   `Users`: id (PK), username, passwordHash, refreshTokens
 
 ---
 
