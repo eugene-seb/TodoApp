@@ -19,12 +19,16 @@ public class TaskTodoRepository : ITaskTodoRepository
 
     public async Task<IEnumerable<TaskTodo>> GetAllAsync()
     {
-        return await _context.TaskTodos.ToListAsync();
+        return await _context.TaskTodos
+                    .Include(t => t.UserAccount)
+                    .ToListAsync();
     }
 
     public async Task<TaskTodo?> GetByIdAsync(int id)
     {
-        return await _context.TaskTodos.FindAsync(id);
+        return await _context.TaskTodos
+                    .Include(t => t.UserAccount)
+                    .FirstOrDefaultAsync(t => t.Id == id);
     }
 
     public async Task<TaskTodo> AddAsync(TaskTodo taskTodo)
