@@ -15,7 +15,4 @@ public class CreateTaskTodoDto
 
     [Required]
     public required Priority Priority { get; set; } = Priority.Low;
-
-    [Required]
-    public required int UserAccountId { get; set; }
 }
