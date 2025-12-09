@@ -3,9 +3,8 @@ using MediatR;
 
 namespace Application.Queries;
 
-public class GetTaskTodoByIdQuery : IRequest<TaskTodoDto>
+public class GetTaskTodoByIdQuery(string userId, int taskId) : IRequest<TaskTodoDto>
 {
-    public int Id { get; set; }
-
-    public GetTaskTodoByIdQuery(int id) => Id = id;
+    public string UserId { get; } = userId;
+    public int TaskId { get; } = taskId;
 }

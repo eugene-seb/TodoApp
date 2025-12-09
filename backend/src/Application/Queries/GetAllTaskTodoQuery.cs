@@ -3,16 +3,15 @@ using MediatR;
 
 namespace Application.Queries;
 
-public class GetAllTaskTodoQuery : IRequest<IEnumerable<TaskTodoDto>>
+public class GetAllTaskTodoQuery(
+    string userId,
+    bool? completed = false,
+    string? priority = null,
+    string? search = null)
+    : IRequest<IEnumerable<TaskTodoDto>>
 {
-    public bool? Completed { get; set; }
-    public string? Priority { get; set; }
-    public string? Search { get; set; }
-
-    public GetAllTaskTodoQuery(bool? completed = false, string? priority = null, string? search = null)
-    {
-        Completed = completed;
-        Priority = priority;
-        Search = search;
-    }
+    public string UserId { get; } = userId;
+    public bool? Completed { get; } = completed;
+    public string? Priority { get; } = priority;
+    public string? Search { get; } = search;
 }
