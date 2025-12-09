@@ -21,24 +21,24 @@ namespace RestaurantReservation.Infrastructure.Data
         /// <summary>
         /// Begin a new database transaction if one is not already active.
         /// </summary>
-        public async Task BeginTransactionAsync()
+        public async Task BeginTransactionAsync(CancellationToken cancellationToken)
         {
             // Skip transaction if using InMemory provider (not supported)
             var providerName = _context.Database.ProviderName;
             if (providerName != null && providerName.Contains("InMemory"))
                 return;
             if (_transaction == null)
-                _transaction = await _context.Database.BeginTransactionAsync();
+                _transaction = await _context.Database.BeginTransactionAsync(cancellationToken);
         }
 
         /// <summary>
         /// Commit and dispose the current transaction.
         /// </summary>
-        public async Task CommitAsync()
+        public async Task CommitAsync(CancellationToken cancellationToken)
         {
             if (_transaction != null)
             {
-                await _transaction.CommitAsync();
+                await _transaction.CommitAsync(cancellationToken);
                 await _transaction.DisposeAsync();
                 _transaction = null;
             }
@@ -47,11 +47,11 @@ namespace RestaurantReservation.Infrastructure.Data
         /// <summary>
         /// Roll back and dispose the current transaction.
         /// </summary>
-        public async Task RollbackAsync()
+        public async Task RollbackAsync(CancellationToken cancellationToken)
         {
             if (_transaction != null)
             {
-                await _transaction.RollbackAsync();
+                await _transaction.RollbackAsync(cancellationToken);
                 await _transaction.DisposeAsync();
                 _transaction = null;
             }

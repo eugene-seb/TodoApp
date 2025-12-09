@@ -17,9 +17,11 @@ public class TaskTodoRepository : ITaskTodoRepository
         _logger = logger;
     }
 
-    public async Task<IEnumerable<TaskTodo>> GetAllAsync(bool? completed, string? priority, string? search, CancellationToken cancellationToken)
+    public async Task<IEnumerable<TaskTodo>> GetAllAsync(string userId, bool? completed, string? priority, string? search, CancellationToken cancellationToken)
     {
         var query = _context.TaskTodos.AsQueryable();
+
+        query = query.Where(t => t.UserAccountId == userId);
 
         if (completed is not null)
             query = query.Where(t => t.Completed == completed);
@@ -33,11 +35,14 @@ public class TaskTodoRepository : ITaskTodoRepository
         return await query.ToListAsync(cancellationToken);
     }
 
-    public async Task<TaskTodo?> GetByIdAsync(int id, CancellationToken cancellationToken)
+    public async Task<TaskTodo?> GetByIdAsync(string userId, int taskId, CancellationToken cancellationToken)
     {
         return await _context.TaskTodos
                     .Include(t => t.UserAccount)
-                    .FirstOrDefaultAsync(t => t.Id == id, cancellationToken);
+                    .FirstOrDefaultAsync(
+                        t => t.Id == taskId && t.UserAccountId == userId,
+                        cancellationToken
+                    );
     }
 
     public async Task<TaskTodo> AddAsync(TaskTodo taskTodo, CancellationToken cancellationToken)
@@ -70,11 +75,14 @@ public class TaskTodoRepository : ITaskTodoRepository
         }
     }
 
-    public async Task DeleteAsync(int id, CancellationToken cancellationToken)
+    public async Task DeleteAsync(string userId, int taskId, CancellationToken cancellationToken)
     {
         try
         {
-            var taskTodo = await _context.TaskTodos.FindAsync(id, cancellationToken);
+            var taskTodo = await _context.TaskTodos
+                .FirstOrDefaultAsync(
+                    t => t.Id == taskId && t.UserAccountId == userId, 
+                    cancellationToken);
             if (taskTodo is not null)
             {
                 _context.TaskTodos.Remove(taskTodo);
@@ -83,7 +91,7 @@ public class TaskTodoRepository : ITaskTodoRepository
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, $"An Error occured while deleting the task {id}");
+            _logger.LogError(ex, $"An Error occured while deleting the task {taskId}");
         }
     }
 }

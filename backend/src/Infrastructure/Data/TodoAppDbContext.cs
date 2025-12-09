@@ -45,7 +45,7 @@ public class TodoAppDbContext : IdentityDbContext<IdentityUser>
             entity.HasData(
                 new UserAccount
                 {
-                    Id = 1,
+                    Id = "1",
                     FirstName = "Eugène",
                     LastName = "ETOUNDI",
                     CreatedAt = new DateTime(2025, 12, 4)
@@ -101,7 +101,7 @@ public class TodoAppDbContext : IdentityDbContext<IdentityUser>
                     Description = "A lot to do",
                     Completed = false,
                     Priority = Priority.HIGH,
-                    UserAccountId = 1
+                    UserAccountId = "1"
                 }
             );
         });

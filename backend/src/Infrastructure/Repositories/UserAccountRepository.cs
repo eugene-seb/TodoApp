@@ -22,7 +22,7 @@ public class UserAccountRepository: IUserAccountRepository
         return await _context.UserAccounts.ToListAsync(cancellationToken);
     }
 
-    public async Task<UserAccount?> GetByIdAsync(int id, CancellationToken cancellationToken)
+    public async Task<UserAccount?> GetByIdAsync(string id, CancellationToken cancellationToken)
     {
         return await _context.UserAccounts.FindAsync(id, cancellationToken);
     }
@@ -57,7 +57,7 @@ public class UserAccountRepository: IUserAccountRepository
         }
     }
 
-    public async Task DeleteAsync(int id, CancellationToken cancellationToken)
+    public async Task DeleteAsync(string id, CancellationToken cancellationToken)
     {
         try
         {
