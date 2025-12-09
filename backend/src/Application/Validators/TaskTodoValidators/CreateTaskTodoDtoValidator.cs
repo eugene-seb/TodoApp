@@ -20,8 +20,5 @@ public class CreateTaskTodoDtoValidator : AbstractValidator<TaskTodoDto>
         RuleFor(t => t.Priority)
             .NotNull()
             .IsInEnum();
-
-        RuleFor(t => t.UserAccountId)
-            .GreaterThan(0);
     }
 }

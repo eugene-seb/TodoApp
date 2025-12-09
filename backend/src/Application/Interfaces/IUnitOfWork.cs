@@ -8,16 +8,16 @@ namespace RestaurantReservation.Application.Interfaces
         /// <summary>
         /// Begin a new database transaction.
         /// </summary>
-        Task BeginTransactionAsync();
+        Task BeginTransactionAsync(CancellationToken cancellationToken);
 
         /// <summary>
         /// Commit the current transaction.
         /// </summary>
-        Task CommitAsync();
+        Task CommitAsync(CancellationToken cancellationToken);
 
         /// <summary>
         /// Roll back the current transaction.
         /// </summary>
-        Task RollbackAsync();
+        Task RollbackAsync(CancellationToken cancellationToken);
     }
 }

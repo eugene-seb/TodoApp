@@ -12,5 +12,9 @@ public class MappingProfiles : Profile
         CreateMap<UserAccount, UserAccountDto>();
 
         CreateMap<TaskTodo, TaskTodoDto>();
+
+        CreateMap<TaskTodo, UpdateTaskTodoDto>().ReverseMap();
+        
+        CreateMap<TaskTodo, CreateTaskTodoDto>().ReverseMap();
     }
 }
