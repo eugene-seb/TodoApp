@@ -16,13 +16,13 @@ public class TaskTodo
     [Column(TypeName = "nvarchar(20)")]
     public required Priority Priority { get; set; } = Priority.Low;
 
-    public DateTime CreatedAt { get; } = DateTime.UtcNow;
+    public DateTime CreatedAt { get; set; }
 
     public DateTime UpdatedAt { get; set; }
 
-    public required int UserAccountId { get; set; }
+    public string UserAccountId { get; set; } = null!;
 
-    public virtual UserAccount UserAccount { get; set; }  = null!;
+    public virtual UserAccount UserAccount { get; set; } = null!;
 
     public TaskTodo()
     {

@@ -2,7 +2,7 @@ namespace Domain.Entities;
 
 public class UserAccount
 {
-    public int Id { get; set; }
+    public string Id { get; set; } = null!;
 
     public required string FirstName { get; set; }
 
@@ -10,5 +10,5 @@ public class UserAccount
 
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
-    public virtual ICollection<TaskTodo> TaskTodos { get; set; } = new List<TaskTodo>();
+    public virtual ICollection<TaskTodo> TaskTodos { get; set; } = [];
 }
