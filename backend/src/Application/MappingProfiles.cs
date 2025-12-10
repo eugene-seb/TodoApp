@@ -9,7 +9,7 @@ public class MappingProfiles : Profile
 {
     public MappingProfiles()
     {
-        CreateMap<UserAccount, UserAccountDto>();
+        CreateMap<UserAccount, UserAuthenticatedDto>();
 
         CreateMap<TaskTodo, TaskTodoDto>();
 

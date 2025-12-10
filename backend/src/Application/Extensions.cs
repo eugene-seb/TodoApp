@@ -18,11 +18,12 @@ public static class Extensions
             // Enable the use of FluentValidation validators
             .AddFluentValidationAutoValidation()
             // Register the validators in the DI container
-            .AddValidatorsFromAssemblyContaining<CreateUserAccountDtoValidator>()
-            .AddValidatorsFromAssemblyContaining<UpdateUserAccountDtoValidator>()
+            .AddValidatorsFromAssemblyContaining<UserLogInDtoValidator>()
+            .AddValidatorsFromAssemblyContaining<UserSignInDtoValidator>()
+            .AddValidatorsFromAssemblyContaining<UserChangePasswordDtoValidator>()
             .AddValidatorsFromAssemblyContaining<CreateTaskTodoDtoValidator>()
             .AddValidatorsFromAssemblyContaining<UpdateTaskTodoDtoValidator>()
-            
+
             // Register the handlers in the DI container
             .AddMediatR(cfg => cfg.RegisterServicesFromAssemblyContaining<GetTaskTodoByIdHandler>());
 
