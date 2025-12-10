@@ -62,7 +62,7 @@ public class SignInHandler(
     /// <returns>User authentication DTO with JWT token.</returns>
     public async Task<UserAuthenticatedDto> Handle(SignInQuery request, CancellationToken cancellationToken)
     {
-        var signInDto = request.UserSignInDto;
+        var signInDto = request.SignInDto;
         // Create Identity user object from registration data
         var user = new IdentityUser
         {

@@ -3,7 +3,7 @@ using MediatR;
 
 namespace Application.Queries.AuthenticationQueries;
 
-public class SignInQuery(SignInDto userSignInDto) : IRequest<UserAuthenticatedDto>
+public class SignInQuery(SignInDto signInDto) : IRequest<UserAuthenticatedDto>
 {
-    public SignInDto UserSignInDto { get; } = userSignInDto;
+    public SignInDto SignInDto { get; } = signInDto;
 }
