@@ -1,7 +1,7 @@
 using Application.DTOs.TaskTodoDtos;
 using MediatR;
 
-namespace Application.Queries;
+namespace Application.Queries.TaskTodoQueries;
 
 public class CreateTaskTodoQuery(string userId, CreateTaskTodoDto createTaskTodoDto) : IRequest<TaskTodoDto>
 {

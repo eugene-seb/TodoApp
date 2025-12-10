@@ -1,6 +1,6 @@
 using Application.DTOs.TaskTodoDtos;
 using Application.Interfaces.IRepositories;
-using Application.Queries;
+using Application.Queries.TaskTodoQueries;
 using AutoMapper;
 using Domain.Entities;
 using Domain.Exceptions;

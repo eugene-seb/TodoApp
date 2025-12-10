@@ -1,7 +1,7 @@
 using System;
 using MediatR;
 
-namespace Application.Queries;
+namespace Application.Queries.TaskTodoQueries;
 
 public class DeleteTaskTodoQuery(string userId, int taskId) : IRequest<Unit>
 {

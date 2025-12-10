@@ -2,7 +2,7 @@ using System;
 using Application.DTOs.TaskTodoDtos;
 using MediatR;
 
-namespace Application.Queries;
+namespace Application.Queries.TaskTodoQueries;
 
 public class UpdateTaskTodoQuery(string userId, int taskId, UpdateTaskTodoDto updateTaskTodoDto) : IRequest<Unit>
 {
