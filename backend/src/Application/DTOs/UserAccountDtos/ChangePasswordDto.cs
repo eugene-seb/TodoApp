@@ -1,4 +1,3 @@
-using System;
 using System.ComponentModel.DataAnnotations;
 
 namespace Application.DTOs.UserAccountDtos;
@@ -6,7 +5,7 @@ namespace Application.DTOs.UserAccountDtos;
 /// <summary>
 /// DTO used to change an authenticated user's password.
 /// </summary>
-public class UserChangePasswordDto
+public class ChangePasswordDto
 {
     /// <summary>Current password (required).</summary>
     [Required]

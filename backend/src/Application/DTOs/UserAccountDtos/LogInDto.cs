@@ -6,7 +6,7 @@ namespace Application.DTOs.UserAccountDtos;
 /// <summary>
 /// DTO used for user login requests.
 /// </summary>
-public class UserLogInDto
+public class LogInDto
 {
     /// <summary>User email (required).</summary>
     [Required]

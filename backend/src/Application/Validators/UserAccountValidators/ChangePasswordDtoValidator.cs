@@ -1,12 +1,11 @@
-using System;
 using Application.DTOs.UserAccountDtos;
 using FluentValidation;
 
 namespace Application.Validators.UserAccountValidators;
 
-public class UserChangePasswordDtoValidator : AbstractValidator<UserChangePasswordDto>
+public class ChangePasswordDtoValidator : AbstractValidator<ChangePasswordDto>
 {
-    public UserChangePasswordDtoValidator()
+    public ChangePasswordDtoValidator()
     {
         RuleFor(x => x.CurrentPassword)
             .NotEmpty()

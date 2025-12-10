@@ -3,9 +3,9 @@ using FluentValidation;
 
 namespace Application.Validators.UserAccountValidators;
 
-public class UserLogInDtoValidator : AbstractValidator<UserLogInDto>
+public class LogInDtoValidator : AbstractValidator<LogInDto>
 {
-    public UserLogInDtoValidator()
+    public LogInDtoValidator()
     {
         RuleFor(x => x.Email)
             .NotEmpty()

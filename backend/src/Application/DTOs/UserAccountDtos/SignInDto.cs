@@ -5,7 +5,7 @@ namespace Application.DTOs.UserAccountDtos;
 /// <summary>
 /// DTO used when registering a new user.
 /// </summary>
-public class UserSignInDto
+public class SignInDto
 {
     /// <summary>User email address (required).</summary>
     [Required]
