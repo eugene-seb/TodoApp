@@ -9,8 +9,8 @@ namespace Application.Handlers.TaskTodoHandlers;
 
 public class GetTaskTodoByIdHandler(
     ITaskTodoRepository taskTodoRepository,
-    IMapper mapper)
-    : IRequestHandler<GetTaskTodoByIdQuery, TaskTodoDto>
+    IMapper mapper
+    ) : IRequestHandler<GetTaskTodoByIdQuery, TaskTodoDto>
 {
     private readonly ITaskTodoRepository _taskTodoRepository = taskTodoRepository;
     private readonly IMapper _mapper = mapper;

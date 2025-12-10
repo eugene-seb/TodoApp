@@ -8,8 +8,8 @@ namespace Application.Handlers.TaskTodoHandlers;
 
 public class GetAllTaskTodoHandler(
     ITaskTodoRepository taskTodoRepository,
-    IMapper mapper)
-    : IRequestHandler<GetAllTaskTodoQuery, IEnumerable<TaskTodoDto>>
+    IMapper mapper
+    ) : IRequestHandler<GetAllTaskTodoQuery, IEnumerable<TaskTodoDto>>
 {
     private readonly ITaskTodoRepository _taskTodoRepository = taskTodoRepository;
     private readonly IMapper _mapper = mapper;

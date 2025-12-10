@@ -1,7 +1,5 @@
-using System;
 using Application.Interfaces.IRepositories;
 using Application.Queries.TaskTodoQueries;
-using AutoMapper;
 using Domain.Exceptions;
 using MediatR;
 using RestaurantReservation.Application.Interfaces;
@@ -10,8 +8,8 @@ namespace Application.Handlers.TaskTodoHandlers;
 
 public class DeleteTaskTodoHandler(
     ITaskTodoRepository taskTodoRepository,
-    IUnitOfWork unitOfWork)
-    : IRequestHandler<DeleteTaskTodoQuery, Unit>
+    IUnitOfWork unitOfWork
+    ) : IRequestHandler<DeleteTaskTodoQuery, Unit>
 {
     private readonly ITaskTodoRepository _taskTodoRepository = taskTodoRepository;
     private readonly IUnitOfWork _unitOfWork = unitOfWork;

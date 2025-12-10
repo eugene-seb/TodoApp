@@ -13,7 +13,8 @@ public class CreateTaskTodoHandler(
     ITaskTodoRepository taskTodoRepository,
     IUserAccountRepository userAccountRepository,
     IUnitOfWork unitOfWork,
-    IMapper mapper) : IRequestHandler<CreateTaskTodoQuery, TaskTodoDto>
+    IMapper mapper
+    ) : IRequestHandler<CreateTaskTodoQuery, TaskTodoDto>
 {
     private readonly ITaskTodoRepository _taskTodoRepository = taskTodoRepository;
     private readonly IUserAccountRepository _userAccountRepository = userAccountRepository;
@@ -28,7 +29,7 @@ public class CreateTaskTodoHandler(
             var userId = request.UserId;
             var userAccount = await _userAccountRepository.GetByIdAsync(userId, cancellationToken)
                 ?? throw new NotFoundException($"User with ID {userId} not found.");
-            
+
             var taskTodo = new TaskTodo
             {
                 Title = request.CreateTaskTodoDto.Title,

@@ -1,8 +1,6 @@
-using Application.DTOs.TaskTodoDtos;
 using Application.Interfaces.IRepositories;
 using Application.Queries.TaskTodoQueries;
 using AutoMapper;
-using Domain.Entities;
 using Domain.Exceptions;
 using MediatR;
 using RestaurantReservation.Application.Interfaces;
@@ -12,8 +10,8 @@ namespace Application.Handlers.TaskTodoHandlers;
 public class UpdateTaskTodoHandler(
     ITaskTodoRepository taskTodoRepository,
     IUnitOfWork unitOfWork,
-    IMapper mapper)
-    : IRequestHandler<UpdateTaskTodoQuery, Unit>
+    IMapper mapper
+    ) : IRequestHandler<UpdateTaskTodoQuery, Unit>
 {
     private readonly ITaskTodoRepository _taskTodoRepository = taskTodoRepository;
     private readonly IUnitOfWork _unitOfWork = unitOfWork;
