@@ -7,114 +7,138 @@ using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
-namespace Api.Controllers
+namespace Api.Controllers;
+
+/// <summary>
+/// Controller for managing TaskTodo items for the authenticated user.
+/// </summary>
+[Route("api/[controller]")]
+[ApiController]
+[Authorize]
+public class TaskTodoController(IMediator mediator) : ControllerBase
 {
-    [Route("api/[controller]")]
-    [ApiController]
-    [Authorize]
-    public class TaskTodoController(IMediator mediator) : ControllerBase
+    private readonly IMediator _mediator = mediator;
+
+    /// <summary>
+    /// Create a new task for the authenticated user.
+    /// </summary>
+    [HttpPost]
+    [ProducesResponseType(typeof(TaskTodoDto), StatusCodes.Status201Created)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    public async Task<IActionResult> Create([FromBody][Required] CreateTaskTodoDto createTaskTodoDto, CancellationToken cancellationToken)
     {
-        private readonly IMediator _mediator = mediator;
+        var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+        if (string.IsNullOrEmpty(userId))
+            return Unauthorized();
 
-        [HttpPost]
-        public async Task<ActionResult<TaskTodoDto>> Create(
-            [FromBody][Required] CreateTaskTodoDto createTaskTodoDto,
-            CancellationToken cancellationToken)
-        {
-            var userId = (User.FindFirst(ClaimTypes.NameIdentifier)?.Value)
-                ?? throw new UnauthorizedException("Failed to get the authenticated user.");
+        var taskTodoDto = await _mediator
+            .Send(
+                new CreateTaskTodoQuery(
+                    userId: userId,
+                    createTaskTodoDto: createTaskTodoDto),
+                cancellationToken: cancellationToken
+            );
 
-            var taskTodoDto = await _mediator
-                .Send(
-                    new CreateTaskTodoQuery(
-                        userId: userId,
-                        createTaskTodoDto: createTaskTodoDto),
-                    cancellationToken: cancellationToken
-                );
+        return CreatedAtAction(nameof(Get), new { taskId = taskTodoDto.Id }, taskTodoDto);
+    }
 
-            return CreatedAtAction(nameof(Get), new { taskId = taskTodoDto.Id }, taskTodoDto);
-        }
+    /// <summary>
+    /// Get all tasks for the authenticated user.
+    /// </summary>
+    [HttpGet]
+    [ProducesResponseType(typeof(IEnumerable<TaskTodoDto>), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    public async Task<IActionResult> GetAll([FromQuery] bool? completed, [FromQuery] string? priority, [FromQuery] string? search, CancellationToken cancellationToken)
+    {
+        var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+        if (string.IsNullOrEmpty(userId))
+            return Unauthorized();
 
-        [HttpGet]
-        public async Task<ActionResult<IEnumerable<TaskTodoDto>>> GetAll(
-            [FromQuery] bool? completed,
-            [FromQuery] string? priority,
-            [FromQuery] string? search,
-            CancellationToken cancellationToken)
-        {
-            var userId = (User.FindFirst(ClaimTypes.NameIdentifier)?.Value)
-                ?? throw new UnauthorizedException("Failed to get the authenticated user.");
+        var result = await _mediator
+            .Send(
+                new GetAllTaskTodoQuery(
+                    userId: userId,
+                    completed: completed,
+                    priority: priority,
+                    search: search),
+                cancellationToken: cancellationToken
+            );
 
-            var result = await _mediator
-                .Send(
-                    new GetAllTaskTodoQuery(
-                        userId: userId,
-                        completed: completed,
-                        priority: priority,
-                        search: search),
-                    cancellationToken: cancellationToken
-                );
+        return Ok(result);
+    }
 
-            return Ok(result);
-        }
+    /// <summary>
+    /// Get a specific task by ID for the authenticated user.
+    /// </summary>
+    [HttpGet("{taskId:int}")]
+    [ProducesResponseType(typeof(TaskTodoDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> Get(int taskId, CancellationToken cancellationToken)
+    {
+        var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+        if (string.IsNullOrEmpty(userId))
+            return Unauthorized();
 
-        [HttpGet("{taskId:int}")]
-        public async Task<ActionResult<TaskTodoDto>> Get(
-            int taskId,
-            CancellationToken cancellationToken)
-        {
-            var userId = (User.FindFirst(ClaimTypes.NameIdentifier)?.Value)
-                ?? throw new UnauthorizedException("Failed to get the authenticated user.");
+        var taskTodo = await _mediator
+            .Send(
+                new GetTaskTodoByIdQuery(
+                    userId: userId,
+                    taskId: taskId),
+                cancellationToken: cancellationToken
+            );
 
-            var taskTodo = await _mediator
-                .Send(
-                    new GetTaskTodoByIdQuery(
-                        userId: userId,
-                        taskId: taskId),
-                    cancellationToken: cancellationToken
-                );
+        return Ok(taskTodo);
+    }
 
-            return Ok(taskTodo);
-        }
+    /// <summary>
+    /// Update a specific task for the authenticated user.
+    /// </summary>
+    [HttpPut("{taskId:int}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> Update(int taskId, [FromBody][Required] UpdateTaskTodoDto updateTaskTodoDto, CancellationToken cancellationToken)
+    {
+        var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+        if (string.IsNullOrEmpty(userId))
+            return Unauthorized();
 
-        [HttpPut("{taskId:int}")]
-        public async Task<ActionResult<Unit>> Update(
-            int taskId,
-            [FromBody][Required] UpdateTaskTodoDto updateTaskTodoDto,
-            CancellationToken cancellationToken)
-        {
-            var userId = (User.FindFirst(ClaimTypes.NameIdentifier)?.Value)
-                ?? throw new UnauthorizedException("Failed to get the authenticated user.");
+        await _mediator
+            .Send(
+                request: new UpdateTaskTodoQuery(
+                    userId: userId,
+                    taskId: taskId,
+                    updateTaskTodoDto: updateTaskTodoDto
+                ),
+                cancellationToken: cancellationToken);
 
-            await _mediator
-                .Send(
-                    new UpdateTaskTodoQuery(
-                        userId: userId,
-                        taskId: taskId,
-                        updateTaskTodoDto: updateTaskTodoDto),
-                    cancellationToken: cancellationToken
-                );
+        return NoContent();
+    }
 
-            return NoContent();
-        }
+    /// <summary>
+    /// Delete a specific task for the authenticated user.
+    /// </summary>
+    [HttpDelete("{taskId:int}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> Delete(int taskId, CancellationToken cancellationToken)
+    {
+        var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+        if (string.IsNullOrEmpty(userId))
+            return Unauthorized();
 
-        [HttpDelete("{taskId:int}")]
-        public async Task<ActionResult<Unit>> Delete(
-            int taskId,
-            CancellationToken cancellationToken)
-        {
-            var userId = (User.FindFirst(ClaimTypes.NameIdentifier)?.Value)
-                ?? throw new UnauthorizedException("Failed to get the authenticated user.");
+        await _mediator
+            .Send(
+                new DeleteTaskTodoQuery(
+                    userId: userId,
+                    taskId: taskId),
+                cancellationToken: cancellationToken
+            );
 
-            await _mediator
-                .Send(
-                    new DeleteTaskTodoQuery(
-                        userId: userId,
-                        taskId: taskId),
-                    cancellationToken: cancellationToken
-                );
-
-            return NoContent();
-        }
+        return NoContent();
     }
 }
