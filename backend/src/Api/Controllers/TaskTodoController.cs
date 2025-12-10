@@ -1,8 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 using System.Security.Claims;
 using Application.DTOs.TaskTodoDtos;
-using Application.Queries;
-using Domain.Enums;
+using Application.Queries.TaskTodoQueries;
 using Domain.Exceptions;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
@@ -13,14 +12,9 @@ namespace Api.Controllers
     [Route("api/[controller]")]
     [ApiController]
     [Authorize]
-    public class TaskTodoController : ControllerBase
+    public class TaskTodoController(IMediator mediator) : ControllerBase
     {
-        private IMediator _mediator;
-
-        public TaskTodoController(IMediator mediator)
-        {
-            _mediator = mediator;
-        }
+        private readonly IMediator _mediator = mediator;
 
         [HttpPost]
         public async Task<ActionResult<TaskTodoDto>> Create(

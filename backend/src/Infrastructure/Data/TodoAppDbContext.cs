@@ -6,12 +6,10 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Infrastructure.Data;
 
-public class TodoAppDbContext : IdentityDbContext<IdentityUser>
+public class TodoAppDbContext(DbContextOptions<TodoAppDbContext> options) : IdentityDbContext<IdentityUser>(options)
 {
     public DbSet<UserAccount> UserAccounts => Set<UserAccount>();
     public DbSet<TaskTodo> TaskTodos => Set<TaskTodo>();
-
-    public TodoAppDbContext(DbContextOptions<TodoAppDbContext> options) : base(options) { }
 
     protected override void OnModelCreating(ModelBuilder builder)
     {

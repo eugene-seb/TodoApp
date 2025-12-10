@@ -6,16 +6,10 @@ using Microsoft.Extensions.Logging;
 
 namespace Infrastructure.Repositories;
 
-public class TaskTodoRepository : ITaskTodoRepository
+public class TaskTodoRepository(TodoAppDbContext context, ILogger<TaskTodoRepository> logger) : ITaskTodoRepository
 {
-    private readonly TodoAppDbContext _context;
-    private readonly ILogger<TaskTodoRepository> _logger;
-
-    public TaskTodoRepository(TodoAppDbContext context, ILogger<TaskTodoRepository> logger)
-    {
-        _context = context;
-        _logger = logger;
-    }
+    private readonly TodoAppDbContext _context = context;
+    private readonly ILogger<TaskTodoRepository> _logger = logger;
 
     public async Task<IEnumerable<TaskTodo>> GetAllAsync(string userId, bool? completed, string? priority, string? search, CancellationToken cancellationToken)
     {

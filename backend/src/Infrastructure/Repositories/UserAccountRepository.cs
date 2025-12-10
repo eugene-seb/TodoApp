@@ -6,16 +6,10 @@ using Microsoft.Extensions.Logging;
 
 namespace Infrastructure.Repositories;
 
-public class UserAccountRepository: IUserAccountRepository
+public class UserAccountRepository(TodoAppDbContext context, ILogger<UserAccount> logger) : IUserAccountRepository
 {
-    private readonly TodoAppDbContext _context;
-    private readonly ILogger<UserAccount> _logger;
-
-    public UserAccountRepository(TodoAppDbContext context, ILogger<UserAccount> logger)
-    {
-        _context = context;
-        _logger = logger;
-    }
+    private readonly TodoAppDbContext _context = context;
+    private readonly ILogger<UserAccount> _logger = logger;
 
     public async Task<IEnumerable<UserAccount>> GetAllAsync(CancellationToken cancellationToken)
     {

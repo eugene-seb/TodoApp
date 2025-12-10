@@ -8,15 +8,10 @@ namespace RestaurantReservation.Infrastructure.Data
     /// Unit of Work implementation using EF Core transactions.
     /// Manages a single <see cref="IDbContextTransaction"/> instance for the lifetime of an operation.
     /// </summary>
-    public class UnitOfWork : IUnitOfWork
+    public class UnitOfWork(TodoAppDbContext context) : IUnitOfWork
     {
-        private readonly TodoAppDbContext _context;
+        private readonly TodoAppDbContext _context = context;
         private IDbContextTransaction? _transaction;
-
-        public UnitOfWork(TodoAppDbContext context)
-        {
-            _context = context;
-        }
 
         /// <summary>
         /// Begin a new database transaction if one is not already active.
