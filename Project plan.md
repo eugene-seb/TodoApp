@@ -110,6 +110,7 @@ dotnet add backend/src/Application package MediatR
 dotnet add backend/src/Application package FluentValidation.AspNetCore
 dotnet add backend/src/Application package AutoMapper.Extensions.Microsoft.DependencyInjection
 dotnet add backend/src/Application package Microsoft.Extensions.Hosting.Abstractions
+dotnet add backend/src/Application package System.IdentityModel.Tokens.Jwt
 
 # In Api
 dotnet add backend/src/Api package Swashbuckle.AspNetCore
