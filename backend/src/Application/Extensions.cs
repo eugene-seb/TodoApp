@@ -1,3 +1,4 @@
+using Application.Handlers.AuthenticationHandlers;
 using Application.Handlers.TaskTodoHandlers;
 using Application.Validators.TaskTodoValidators;
 using Application.Validators.UserAccountValidators;
@@ -18,13 +19,21 @@ public static class Extensions
             // Enable the use of FluentValidation validators
             .AddFluentValidationAutoValidation()
             // Register the validators in the DI container
-            .AddValidatorsFromAssemblyContaining<UserLogInDtoValidator>()
-            .AddValidatorsFromAssemblyContaining<UserSignInDtoValidator>()
-            .AddValidatorsFromAssemblyContaining<UserChangePasswordDtoValidator>()
+            .AddValidatorsFromAssemblyContaining<LogInDtoValidator>()
+            .AddValidatorsFromAssemblyContaining<SignInDtoValidator>()
+            .AddValidatorsFromAssemblyContaining<ChangePasswordDtoValidator>()
             .AddValidatorsFromAssemblyContaining<CreateTaskTodoDtoValidator>()
             .AddValidatorsFromAssemblyContaining<UpdateTaskTodoDtoValidator>()
 
-            // Register the handlers in the DI container
+            // Register the authentication handlers in the DI container
+            .AddMediatR(cfg => cfg.RegisterServicesFromAssemblyContaining<LogInHandler>())
+            .AddMediatR(cfg => cfg.RegisterServicesFromAssemblyContaining<SignInHandler>())
+            .AddMediatR(cfg => cfg.RegisterServicesFromAssemblyContaining<ChangePasswordHandler>())
+            // Register the task handlers in the DI container
+            .AddMediatR(cfg => cfg.RegisterServicesFromAssemblyContaining<CreateTaskTodoHandler>())
+            .AddMediatR(cfg => cfg.RegisterServicesFromAssemblyContaining<UpdateTaskTodoHandler>())
+            .AddMediatR(cfg => cfg.RegisterServicesFromAssemblyContaining<DeleteTaskTodoHandler>())
+            .AddMediatR(cfg => cfg.RegisterServicesFromAssemblyContaining<GetAllTaskTodoHandler>())
             .AddMediatR(cfg => cfg.RegisterServicesFromAssemblyContaining<GetTaskTodoByIdHandler>());
 
         return builder;
