@@ -26,13 +26,16 @@ public class TaskTodoRepository(TodoAppDbContext context, ILogger<TaskTodoReposi
         if (!string.IsNullOrEmpty(search))
             query = query.Where(t => t.Title.Contains(search));
 
-        return await query.ToListAsync(cancellationToken);
+        return await query
+            .AsNoTracking()
+            .ToListAsync(cancellationToken);
     }
 
     public async Task<TaskTodo?> GetByIdAsync(string userId, int taskId, CancellationToken cancellationToken)
     {
         return await _context.TaskTodos
                     .Include(t => t.UserAccount)
+                    .AsNoTracking()
                     .FirstOrDefaultAsync(
                         t => t.Id == taskId && t.UserAccountId == userId,
                         cancellationToken
@@ -75,7 +78,7 @@ public class TaskTodoRepository(TodoAppDbContext context, ILogger<TaskTodoReposi
         {
             var taskTodo = await _context.TaskTodos
                 .FirstOrDefaultAsync(
-                    t => t.Id == taskId && t.UserAccountId == userId, 
+                    t => t.Id == taskId && t.UserAccountId == userId,
                     cancellationToken);
             if (taskTodo is not null)
             {

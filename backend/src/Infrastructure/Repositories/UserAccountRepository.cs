@@ -13,7 +13,7 @@ public class UserAccountRepository(TodoAppDbContext context, ILogger<UserAccount
 
     public async Task<IEnumerable<UserAccount>> GetAllAsync(CancellationToken cancellationToken)
     {
-        return await _context.UserAccounts.ToListAsync(cancellationToken);
+        return await _context.UserAccounts.AsNoTracking().ToListAsync(cancellationToken);
     }
 
     public async Task<UserAccount?> GetByIdAsync(string id, CancellationToken cancellationToken)
