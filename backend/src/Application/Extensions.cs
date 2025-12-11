@@ -1,5 +1,7 @@
 using Application.Handlers.AuthenticationHandlers;
 using Application.Handlers.TaskTodoHandlers;
+using Application.Interfaces.IServices;
+using Application.Services;
 using Application.Validators.TaskTodoValidators;
 using Application.Validators.UserAccountValidators;
 using FluentValidation;
@@ -24,6 +26,9 @@ public static class Extensions
             .AddValidatorsFromAssemblyContaining<ChangePasswordDtoValidator>()
             .AddValidatorsFromAssemblyContaining<CreateTaskTodoDtoValidator>()
             .AddValidatorsFromAssemblyContaining<UpdateTaskTodoDtoValidator>()
+
+            // Register the services in the DI container
+            .AddScoped<IAuthService, AuthService>()
 
             // Register the authentication handlers in the DI container
             .AddMediatR(cfg => cfg.RegisterServicesFromAssemblyContaining<LogInHandler>())
