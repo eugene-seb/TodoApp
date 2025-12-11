@@ -180,7 +180,7 @@ namespace Infrastructure.Migrations
                     Title = table.Column<string>(type: "character varying(200)", maxLength: 200, nullable: false),
                     Description = table.Column<string>(type: "character varying(1000)", maxLength: 1000, nullable: true),
                     Completed = table.Column<bool>(type: "boolean", nullable: false),
-                    Priority = table.Column<int>(type: "nvarchar(20)", nullable: false),
+                    Priority = table.Column<string>(type: "varchar(20)", nullable: false),
                     CreatedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
                     UpdatedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
                     UserAccountId = table.Column<string>(type: "text", nullable: false)
@@ -199,12 +199,12 @@ namespace Infrastructure.Migrations
             migrationBuilder.InsertData(
                 table: "UserAccounts",
                 columns: new[] { "Id", "CreatedAt", "FirstName", "LastName" },
-                values: new object[] { "1", new DateTime(2025, 12, 4, 0, 0, 0, 0, DateTimeKind.Unspecified), "Eugène", "ETOUNDI" });
+                values: new object[] { "1", new DateTime(2025, 12, 11, 14, 0, 0, 0, DateTimeKind.Utc), "Eugène", "ETOUNDI" });
 
             migrationBuilder.InsertData(
                 table: "TaskTodos",
                 columns: new[] { "Id", "Completed", "CreatedAt", "Description", "Priority", "Title", "UpdatedAt", "UserAccountId" },
-                values: new object[] { 1, false, new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), "A lot to do", 2, "Task 1 todo", new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), "1" });
+                values: new object[] { 1, false, new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), "A lot to do", "HIGH", "Task 1 todo", new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), "1" });
 
             migrationBuilder.CreateIndex(
                 name: "IX_AspNetRoleClaims_RoleId",

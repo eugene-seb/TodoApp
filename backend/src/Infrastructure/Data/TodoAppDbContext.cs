@@ -46,7 +46,7 @@ public class TodoAppDbContext(DbContextOptions<TodoAppDbContext> options) : Iden
                     Id = "1",
                     FirstName = "Eugène",
                     LastName = "ETOUNDI",
-                    CreatedAt = new DateTime(2025, 12, 4)
+                    CreatedAt = new DateTime(2025, 12, 11, 14, 0, 0, DateTimeKind.Utc)
                 }
             );
         });
@@ -73,6 +73,7 @@ public class TodoAppDbContext(DbContextOptions<TodoAppDbContext> options) : Iden
 
             entity
                 .Property(t => t.Priority)
+                .HasColumnType("varchar(20)")
                 .IsRequired();
 
             entity

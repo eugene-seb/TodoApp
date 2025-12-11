@@ -12,7 +12,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace Infrastructure.Migrations
 {
     [DbContext(typeof(TodoAppDbContext))]
-    [Migration("20251211140539_InitialCreate")]
+    [Migration("20251211225916_InitialCreate")]
     partial class InitialCreate
     {
         /// <inheritdoc />
@@ -43,8 +43,9 @@ namespace Infrastructure.Migrations
                         .HasMaxLength(1000)
                         .HasColumnType("character varying(1000)");
 
-                    b.Property<int>("Priority")
-                        .HasColumnType("nvarchar(20)");
+                    b.Property<string>("Priority")
+                        .IsRequired()
+                        .HasColumnType("varchar(20)");
 
                     b.Property<string>("Title")
                         .IsRequired()
@@ -73,7 +74,7 @@ namespace Infrastructure.Migrations
                             Completed = false,
                             CreatedAt = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Description = "A lot to do",
-                            Priority = 2,
+                            Priority = "HIGH",
                             Title = "Task 1 todo",
                             UpdatedAt = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             UserAccountId = "1"
@@ -107,7 +108,7 @@ namespace Infrastructure.Migrations
                         new
                         {
                             Id = "1",
-                            CreatedAt = new DateTime(2025, 12, 4, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            CreatedAt = new DateTime(2025, 12, 11, 14, 0, 0, 0, DateTimeKind.Utc),
                             FirstName = "Eugène",
                             LastName = "ETOUNDI"
                         });

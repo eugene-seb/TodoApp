@@ -13,7 +13,7 @@ public class TaskTodo
 
     public bool Completed { get; set; }
 
-    [Column(TypeName = "nvarchar(20)")]
+    [Column(TypeName = "varchar(20)")]
     public required Priority Priority { get; set; } = Priority.Low;
 
     public DateTime CreatedAt { get; set; }
