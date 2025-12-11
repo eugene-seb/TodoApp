@@ -1,12 +1,11 @@
 using Application.DTOs.UserAccountDtos;
 using Application.Interfaces.IRepositories;
-using AutoMapper;
 using Domain.Entities;
 using Domain.Enums;
 using MediatR;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Configuration;
-using RestaurantReservation.Application.Interfaces;
+using Application.Interfaces;
 using Microsoft.IdentityModel.Tokens;
 using System.Security.Claims;
 using System.Text;

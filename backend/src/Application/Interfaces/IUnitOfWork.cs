@@ -1,4 +1,4 @@
-namespace RestaurantReservation.Application.Interfaces
+namespace Application.Interfaces
 {
     /// <summary>
     /// Unit of Work abstraction to coordinate transactions across multiple repositories.

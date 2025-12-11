@@ -102,6 +102,7 @@ dotnet add backend/src/Infrastructure package Microsoft.EntityFrameworkCore
 dotnet add backend/src/Infrastructure package Microsoft.EntityFrameworkCore.Design
 dotnet add backend/src/Infrastructure package Microsoft.AspNetCore.Identity
 dotnet add backend/src/Infrastructure package Microsoft.AspNetCore.Identity.EntityFrameworkCore
+dotnet add backend/src/Infrastructure package Microsoft.AspNetCore.Authentication.JwtBearer
 dotnet add backend/src/Infrastructure package Microsoft.Extensions.Configuration.UserSecrets
 dotnet add backend/src/Infrastructure package Aspire.StackExchange.Redis.DistributedCaching
 
@@ -114,7 +115,6 @@ dotnet add backend/src/Application package System.IdentityModel.Tokens.Jwt
 
 # In Api
 dotnet add backend/src/Api package Swashbuckle.AspNetCore
-dotnet add backend/src/Api package Microsoft.AspNetCore.Authentication.JwtBearer
 dotnet add backend/src/Api package Asp.Versioning.Http
 ```
 

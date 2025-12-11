@@ -1,23 +1,47 @@
+
 using Application;
 using Infrastructure;
 using Infrastructure.Data;
-using RestaurantReservation.API.Middleware;
+using API.Middleware;
+using Api;
 
+
+// Create the application builder
 var builder = WebApplication.CreateBuilder(args);
 
+// Add infrastructure, service defaults, and application layer
 builder
     .AddInfrastructureLayer()
     .AddServiceDefaults()
     .AddApplicationLayer();
 
+// Add controllers
+builder.Services.AddControllers();
+
+builder.Services.AddSwaggerDocumentation();
+
 var app = builder.Build();
 
+// Use custom exception handling middleware
 app.UseMiddleware<ExceptionHandlingMiddleware>();
 
-app.MapDefaultEndpoints();
+// Enable Swagger UI in development
+if (app.Environment.IsDevelopment())
+{
+    app.UseSwagger();
+    app.UseSwaggerUI();
+}
 
+// Enable authentication and authorization
+app.UseAuthentication();
+app.UseAuthorization();
 app.UseHttpsRedirection();
 
+// Map endpoints and controllers
+app.MapDefaultEndpoints(); // Mapping the routes of Service Default
+app.MapControllers();
+
+// Apply database migrations
 await app.MigrateSchemaAsync();
 
 app.Run();

@@ -1,8 +1,8 @@
 using Infrastructure.Data;
 using Microsoft.EntityFrameworkCore.Storage;
-using RestaurantReservation.Application.Interfaces;
+using Application.Interfaces;
 
-namespace RestaurantReservation.Infrastructure.Data
+namespace Infrastructure.Data
 {
     /// <summary>
     /// Unit of Work implementation using EF Core transactions.

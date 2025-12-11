@@ -1,7 +1,7 @@
 using System.Net;
 using System.Text.Json;
 
-namespace RestaurantReservation.API.Middleware;
+namespace API.Middleware;
 
 public class ExceptionHandlingMiddleware(RequestDelegate next, ILogger<ExceptionHandlingMiddleware> logger, IHostEnvironment env)
 {

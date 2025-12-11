@@ -5,7 +5,7 @@ using AutoMapper;
 using Domain.Entities;
 using Domain.Exceptions;
 using MediatR;
-using RestaurantReservation.Application.Interfaces;
+using Application.Interfaces;
 
 namespace Application.Handlers.TaskTodoHandlers;
 

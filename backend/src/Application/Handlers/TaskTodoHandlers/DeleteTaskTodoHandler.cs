@@ -2,7 +2,7 @@ using Application.Interfaces.IRepositories;
 using Application.Queries.TaskTodoQueries;
 using Domain.Exceptions;
 using MediatR;
-using RestaurantReservation.Application.Interfaces;
+using Application.Interfaces;
 
 namespace Application.Handlers.TaskTodoHandlers;
 

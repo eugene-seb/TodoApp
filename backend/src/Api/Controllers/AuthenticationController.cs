@@ -3,7 +3,6 @@ using Application.DTOs.UserAccountDtos;
 using Application.Queries.AuthenticationQueries;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Api.Controllers;
