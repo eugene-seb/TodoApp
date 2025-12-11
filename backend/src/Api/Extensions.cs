@@ -5,7 +5,7 @@ namespace Api;
 /// <summary>
 /// Extension methods for configuring Swagger/OpenAPI.
 /// </summary>
-public static class SwaggerExtensions
+public static class Extensions
 {
     /// <summary>
     /// Adds Swagger/OpenAPI documentation and security to the service collection.
