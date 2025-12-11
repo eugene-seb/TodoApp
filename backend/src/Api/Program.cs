@@ -15,6 +15,9 @@ builder
     .AddServiceDefaults()
     .AddApplicationLayer();
 
+// Add rate limiting
+builder.Services.AddBasicRateLimiting();
+
 // Add controllers
 builder.Services.AddControllers();
 
@@ -24,6 +27,9 @@ var app = builder.Build();
 
 // Use custom exception handling middleware
 app.UseMiddleware<ExceptionHandlingMiddleware>();
+
+// Use rate limiting
+app.UseRateLimiter();
 
 // Enable Swagger UI in development
 if (app.Environment.IsDevelopment())
