@@ -77,6 +77,7 @@ npm create @angular@20 frontend
 
 ```powershell
 # Create Aspire AppHost
+dotnet tool install -g Aspire.Cli
 dotnet new aspire-apphost -n AppHost
 dotnet sln TodoApp.sln add Apphost
 dotnet add AppHost reference backend/src/Api
@@ -92,6 +93,7 @@ dotnet add AppHost reference backend/src/Api
 # Add PostgreSQL
 dotnet add AppHost package Aspire.Hosting.PostgreSQL
 dotnet add AppHost package Aspire.Hosting.Redis
+dotnet add AppHost package Aspire.Hosting.Javascript
 ```
 
 #### 3.2 Dependencies in backend
