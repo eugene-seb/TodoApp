@@ -50,4 +50,10 @@ app.MapControllers();
 // Apply database migrations
 await app.MigrateSchemaAsync();
 
+// Seed all roles from UserRole enum at build time
+using (var scope = app.Services.CreateScope())
+{
+    await Infrastructure.Extensions.SeedRolesAsync(scope.ServiceProvider);
+}
+
 app.Run();
