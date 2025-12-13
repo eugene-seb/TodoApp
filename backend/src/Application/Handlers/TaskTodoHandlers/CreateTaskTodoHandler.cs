@@ -6,6 +6,7 @@ using Domain.Entities;
 using Domain.Exceptions;
 using MediatR;
 using Application.Interfaces;
+using Domain.Enums;
 
 namespace Application.Handlers.TaskTodoHandlers;
 
@@ -30,12 +31,14 @@ public class CreateTaskTodoHandler(
             var userAccount = await _userAccountRepository.GetByIdAsync(userId, cancellationToken)
                 ?? throw new NotFoundException($"User with ID {userId} not found.");
 
+
+            var priority = PriorityExtensions.FromString(request.CreateTaskTodoDto.Priority);
             var taskTodo = new TaskTodo
             {
                 Title = request.CreateTaskTodoDto.Title,
                 Description = request.CreateTaskTodoDto.Description,
                 Completed = request.CreateTaskTodoDto.Completed,
-                Priority = request.CreateTaskTodoDto.Priority,
+                Priority = priority,
                 CreatedAt = DateTime.UtcNow,
                 UserAccountId = userId,
                 UserAccount = userAccount

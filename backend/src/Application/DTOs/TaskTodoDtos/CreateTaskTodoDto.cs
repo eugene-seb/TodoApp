@@ -14,5 +14,5 @@ public class CreateTaskTodoDto
     public bool Completed { get; set; }
 
     [Required]
-    public required Priority Priority { get; set; } = Priority.Low;
+    public required string Priority { get; set; }
 }
