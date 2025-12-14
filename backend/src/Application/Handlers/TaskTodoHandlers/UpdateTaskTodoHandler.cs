@@ -4,6 +4,7 @@ using AutoMapper;
 using Domain.Exceptions;
 using MediatR;
 using Application.Interfaces;
+using Domain.Enums;
 
 namespace Application.Handlers.TaskTodoHandlers;
 
@@ -19,32 +20,34 @@ public class UpdateTaskTodoHandler(
 
     public async Task<Unit> Handle(UpdateTaskTodoQuery request, CancellationToken cancellationToken)
     {
-        await _unitOfWork.BeginTransactionAsync(cancellationToken);
-        try
+        await _unitOfWork.ExecuteWithStrategyAsync(async () =>
         {
-            var taskTodo = await _taskTodoRepository
-                .GetByIdAsync(
-                    userId: request.UserId,
-                    taskId: request.TaskId,
-                    cancellationToken: cancellationToken)
-                ?? throw new NotFoundException("Task not found");
+            await _unitOfWork.BeginTransactionAsync(cancellationToken);
+            try
+            {
+                var taskTodo = await _taskTodoRepository
+                    .GetByIdAsync(
+                        userId: request.UserId,
+                        taskId: request.TaskId,
+                        cancellationToken: cancellationToken)
+                    ?? throw new NotFoundException("Task not found");
 
-            if (taskTodo.UserAccountId != request.UserId)
-                throw new UnauthorizedException("Can't access that task.");
+                if (taskTodo.UserAccountId != request.UserId)
+                    throw new UnauthorizedException("Can't access that task.");
 
-            _mapper.Map(request.UpdateTaskTodoDto, taskTodo);
+                _mapper.Map(request.UpdateTaskTodoDto, taskTodo);
 
-            taskTodo.UpdatedAt = DateTime.UtcNow;
+                taskTodo.UpdatedAt = DateTime.UtcNow;
 
-            await _taskTodoRepository.UpdateAsync(taskTodo, cancellationToken);
-            await _unitOfWork.CommitAsync(cancellationToken);
-
-            return Unit.Value;
-        }
-        catch
-        {
-            await _unitOfWork.RollbackAsync(cancellationToken);
-            throw;
-        }
+                await _taskTodoRepository.UpdateAsync(taskTodo, cancellationToken);
+                await _unitOfWork.CommitAsync(cancellationToken);
+            }
+            catch
+            {
+                await _unitOfWork.RollbackAsync(cancellationToken);
+                throw;
+            }
+        }, cancellationToken);
+        return Unit.Value;
     }
 }

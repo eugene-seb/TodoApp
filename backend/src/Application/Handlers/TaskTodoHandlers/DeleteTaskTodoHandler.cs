@@ -16,33 +16,35 @@ public class DeleteTaskTodoHandler(
 
     public async Task<Unit> Handle(DeleteTaskTodoQuery request, CancellationToken cancellationToken)
     {
-        await _unitOfWork.BeginTransactionAsync(cancellationToken);
-        try
+        await _unitOfWork.ExecuteWithStrategyAsync(async () =>
         {
-            var userId = request.UserId;
-            var taskId = request.TaskId;
-            var taskTodo = await _taskTodoRepository
-                .GetByIdAsync(
+            await _unitOfWork.BeginTransactionAsync(cancellationToken);
+            try
+            {
+                var userId = request.UserId;
+                var taskId = request.TaskId;
+                var taskTodo = await _taskTodoRepository
+                    .GetByIdAsync(
+                        userId: userId,
+                        taskId: taskId,
+                        cancellationToken: cancellationToken)
+                    ?? throw new NotFoundException("Task not found");
+
+                if (taskTodo.UserAccountId != userId)
+                    throw new UnauthorizedException("Can't access that task.");
+
+                await _taskTodoRepository.DeleteAsync(
                     userId: userId,
                     taskId: taskId,
-                    cancellationToken: cancellationToken)
-                ?? throw new NotFoundException("Task not found");
-
-            if (taskTodo.UserAccountId != userId)
-                throw new UnauthorizedException("Can't access that task.");
-
-            await _taskTodoRepository.DeleteAsync(
-                userId: userId,
-                taskId: taskId,
-                cancellationToken: cancellationToken);
-            await _unitOfWork.CommitAsync(cancellationToken);
-
-            return Unit.Value;
-        }
-        catch
-        {
-            await _unitOfWork.RollbackAsync(cancellationToken);
-            throw;
-        }
+                    cancellationToken: cancellationToken);
+                await _unitOfWork.CommitAsync(cancellationToken);
+            }
+            catch
+            {
+                await _unitOfWork.RollbackAsync(cancellationToken);
+                throw;
+            }
+        }, cancellationToken);
+        return Unit.Value;
     }
 }

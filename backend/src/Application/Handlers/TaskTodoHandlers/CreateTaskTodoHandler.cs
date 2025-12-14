@@ -24,35 +24,37 @@ public class CreateTaskTodoHandler(
 
     public async Task<TaskTodoDto> Handle(CreateTaskTodoQuery request, CancellationToken cancellationToken)
     {
-        await _unitOfWork.BeginTransactionAsync(cancellationToken);
-        try
+        TaskTodo? taskTodoCreated = null;
+        await _unitOfWork.ExecuteWithStrategyAsync(async () =>
         {
-            var userId = request.UserId;
-            var userAccount = await _userAccountRepository.GetByIdAsync(userId, cancellationToken)
-                ?? throw new NotFoundException($"User with ID {userId} not found.");
-
-
-            var priority = PriorityExtensions.FromString(request.CreateTaskTodoDto.Priority);
-            var taskTodo = new TaskTodo
+            await _unitOfWork.BeginTransactionAsync(cancellationToken);
+            try
             {
-                Title = request.CreateTaskTodoDto.Title,
-                Description = request.CreateTaskTodoDto.Description,
-                Completed = request.CreateTaskTodoDto.Completed,
-                Priority = priority,
-                CreatedAt = DateTime.UtcNow,
-                UserAccountId = userId,
-                UserAccount = userAccount
-            };
+                var userId = request.UserId;
+                var userAccount = await _userAccountRepository.GetByIdAsync(userId, cancellationToken)
+                    ?? throw new NotFoundException($"User with ID {userId} not found.");
 
-            var taskTodoCreated = await _taskTodoRepository.AddAsync(taskTodo, cancellationToken);
-            await _unitOfWork.CommitAsync(cancellationToken);
+                var priority = PriorityExtensions.FromString(request.CreateTaskTodoDto.Priority);
+                var taskTodo = new TaskTodo
+                {
+                    Title = request.CreateTaskTodoDto.Title,
+                    Description = request.CreateTaskTodoDto.Description,
+                    Completed = request.CreateTaskTodoDto.Completed,
+                    Priority = priority,
+                    CreatedAt = DateTime.UtcNow,
+                    UserAccountId = userId,
+                    UserAccount = userAccount
+                };
 
-            return _mapper.Map<TaskTodoDto>(taskTodoCreated);
-        }
-        catch
-        {
-            await _unitOfWork.RollbackAsync(cancellationToken);
-            throw;
-        }
+                taskTodoCreated = await _taskTodoRepository.AddAsync(taskTodo, cancellationToken);
+                await _unitOfWork.CommitAsync(cancellationToken);
+            }
+            catch
+            {
+                await _unitOfWork.RollbackAsync(cancellationToken);
+                throw;
+            }
+        }, cancellationToken);
+        return _mapper.Map<TaskTodoDto>(taskTodoCreated!);
     }
 }

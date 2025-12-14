@@ -50,5 +50,18 @@ namespace Infrastructure.Data
                 _transaction = null;
             }
         }
+        /// <summary>
+        /// Executes the given operation using the database execution strategy (for retriable transactions).
+        /// </summary>
+        public async Task ExecuteWithStrategyAsync(Func<Task> operation, CancellationToken cancellationToken = default)
+        {
+            var strategy = _context.Database.CreateExecutionStrategy();
+            await strategy.ExecuteAsync(
+                state: operation,
+                operation: async (ctx, op, ct) => { await op(); return true; },
+                verifySucceeded: null,
+                cancellationToken: cancellationToken
+            );
+        }
     }
 }

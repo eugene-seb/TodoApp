@@ -75,42 +75,47 @@ public class SignInHandler(
             );
         _logger.LogInformation("User {Email} registered successfully", signInDto.Email);
 
-        // Begin transaction for domain user account creation
-        await _unitOfWork.BeginTransactionAsync(cancellationToken: cancellationToken);
-        try
+        UserAccount? userAccount = null;
+        UserAuthenticatedDto? resultDto = null;
+        await _unitOfWork.ExecuteWithStrategyAsync(async () =>
         {
-            // Create domain user account entity
-            var userAccount = new UserAccount
+            await _unitOfWork.BeginTransactionAsync(cancellationToken: cancellationToken);
+            try
             {
-                Id = user.Id,
-                FirstName = signInDto.FirstName,
-                LastName = signInDto.LastName,
-                CreatedAt = DateTime.UtcNow
-            };
-            await _userAccountRepository
-                .AddAsync(
+                // Create domain user account entity
+                userAccount = new UserAccount
+                {
+                    Id = user.Id,
+                    FirstName = signInDto.FirstName,
+                    LastName = signInDto.LastName,
+                    CreatedAt = DateTime.UtcNow
+                };
+                await _userAccountRepository
+                    .AddAsync(
+                            userAccount: userAccount,
+                            cancellationToken: cancellationToken
+                            );
+                await _unitOfWork.CommitAsync(cancellationToken: cancellationToken);
+
+                // Retrieve roles and generate JWT token
+                var roles = await _userManager.GetRolesAsync(user);
+                var token = _authService.GenerateJwtToken(user, roles);
+
+                // Map to authentication DTO
+                resultDto = _authService.GetUserAuthenticatedDto(
+                        identityUser: user,
                         userAccount: userAccount,
-                        cancellationToken: cancellationToken
-                        );
-            await _unitOfWork.CommitAsync(cancellationToken: cancellationToken);
-
-            // Retrieve roles and generate JWT token
-            var roles = await _userManager.GetRolesAsync(user);
-            var token = _authService.GenerateJwtToken(user, roles);
-
-            // Map to authentication DTO
-            return _authService.GetUserAuthenticatedDto(
-                    identityUser: user,
-                    userAccount: userAccount,
-                    token: token,
-                    roles: roles
-                );
-        }
-        catch
-        {
-            // Rollback transaction on error
-            await _unitOfWork.RollbackAsync(cancellationToken: cancellationToken);
-            throw;
-        }
+                        token: token,
+                        roles: roles
+                    );
+            }
+            catch
+            {
+                // Rollback transaction on error
+                await _unitOfWork.RollbackAsync(cancellationToken: cancellationToken);
+                throw;
+            }
+        }, cancellationToken);
+        return resultDto!;
     }
 }

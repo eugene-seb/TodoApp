@@ -5,15 +5,17 @@ using Microsoft.AspNetCore.Identity;
 using Application.Queries.AuthenticationQueries;
 using Domain.Exceptions;
 using Application.Interfaces.IServices;
+using Microsoft.Extensions.Logging;
 
 namespace Application.Handlers.AuthenticationHandlers;
 
 public class LogInHandler(
     IUserAccountRepository userAccountRepository,
     UserManager<IdentityUser> userManager,
-    IAuthService authService
+    IAuthService authService,
+    ILogger<LogInHandler> logger
     ) : IRequestHandler<LogInQuery, UserAuthenticatedDto>
-{
+{private readonly ILogger<LogInHandler> _logger = logger;
     /// <summary>
     /// Repository for accessing user account domain data.
     /// </summary>
@@ -55,6 +57,7 @@ public class LogInHandler(
                 id: user.Id,
                 cancellationToken: cancellationToken
             );
+            _logger.LogInformation($"{userAccount?.FirstName ?? "nn-null"} {user.Id}");
 
         // Map to authentication DTO
         return _authService.GetUserAuthenticatedDto(
