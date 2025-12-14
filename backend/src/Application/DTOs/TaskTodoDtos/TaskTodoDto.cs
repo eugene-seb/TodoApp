@@ -12,7 +12,7 @@ public class TaskTodoDto
 
     public bool Completed { get; set; }
 
-    public required Priority Priority { get; set; } = Priority.Low;
+    public required Priority Priority { get; set; }
 
     public DateTime CreatedAt { get; set; }
 

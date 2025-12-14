@@ -4,7 +4,6 @@ using AutoMapper;
 using Domain.Exceptions;
 using MediatR;
 using Application.Interfaces;
-using Domain.Enums;
 
 namespace Application.Handlers.TaskTodoHandlers;
 
@@ -32,11 +31,7 @@ public class UpdateTaskTodoHandler(
                         cancellationToken: cancellationToken)
                     ?? throw new NotFoundException("Task not found");
 
-                if (taskTodo.UserAccountId != request.UserId)
-                    throw new UnauthorizedException("Can't access that task.");
-
                 _mapper.Map(request.UpdateTaskTodoDto, taskTodo);
-
                 taskTodo.UpdatedAt = DateTime.UtcNow;
 
                 await _taskTodoRepository.UpdateAsync(taskTodo, cancellationToken);

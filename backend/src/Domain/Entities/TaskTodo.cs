@@ -11,16 +11,16 @@ public class TaskTodo
 
     public string? Description { get; set; }
 
-    public bool Completed { get; set; }
+    public required bool Completed { get; set; }
 
     [Column(TypeName = "varchar(20)")]
-    public required Priority Priority { get; set; } = Priority.Low;
+    public required Priority Priority { get; set; }
 
-    public DateTime CreatedAt { get; set; }
+    public required DateTime CreatedAt { get; set; }
 
     public DateTime UpdatedAt { get; set; }
 
-    public string UserAccountId { get; set; } = null!;
+    public required string UserAccountId { get; set; } = null!;
 
     public virtual UserAccount UserAccount { get; set; } = null!;
 

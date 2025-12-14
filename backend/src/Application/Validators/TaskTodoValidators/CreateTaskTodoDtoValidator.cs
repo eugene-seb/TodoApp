@@ -3,7 +3,7 @@ using FluentValidation;
 
 namespace Application.Validators.TaskTodoValidators;
 
-public class CreateTaskTodoDtoValidator : AbstractValidator<TaskTodoDto>
+public class CreateTaskTodoDtoValidator : AbstractValidator<CreateTaskTodoDto>
 {
     public CreateTaskTodoDtoValidator()
     {
@@ -18,7 +18,6 @@ public class CreateTaskTodoDtoValidator : AbstractValidator<TaskTodoDto>
             .NotNull();
 
         RuleFor(t => t.Priority)
-            .NotNull()
-            .IsInEnum();
+            .NotNull();
     }
 }

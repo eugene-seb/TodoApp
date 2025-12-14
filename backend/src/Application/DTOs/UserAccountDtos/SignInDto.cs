@@ -7,6 +7,11 @@ namespace Application.DTOs.UserAccountDtos;
 /// </summary>
 public class SignInDto
 {
+    /// <summary>User's UserName (required).</summary>
+    [Required]
+    [StringLength(100)]
+    public string UserName { get; set; } = string.Empty;
+    
     /// <summary>User email address (required).</summary>
     [Required]
     [EmailAddress]

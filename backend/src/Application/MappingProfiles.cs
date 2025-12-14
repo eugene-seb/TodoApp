@@ -2,6 +2,7 @@ using Application.DTOs.TaskTodoDtos;
 using Application.DTOs.UserAccountDtos;
 using AutoMapper;
 using Domain.Entities;
+using Domain.Enums;
 
 namespace Application;
 
@@ -15,16 +16,20 @@ public class MappingProfiles : Profile
         // Mapping for task
         CreateMap<TaskTodo, TaskTodoDto>();
 
+        // TaskTodo --> UpdateTaskTodoDto
         CreateMap<TaskTodo, UpdateTaskTodoDto>()
-            .ForMember(dest => dest.Priority, opt => opt.MapFrom(src => src.Priority.ToString()));
+            .ForMember(dest => dest.Priority, opt => opt.MapFrom(src => src.Priority.ToString()))
+            // UpdateTaskTodoDto --> TaskTodo
+            .ReverseMap()
+            .ForMember(dest => dest.Priority, opt => 
+                opt.MapFrom(src => PriorityExtensions.FromString(src.Priority)));
 
-        CreateMap<UpdateTaskTodoDto, TaskTodo>()
-            .ForMember(dest => dest.Priority, opt => opt.MapFrom(src =>
-                !string.IsNullOrWhiteSpace(src.Priority)
-                    ? Domain.Enums.PriorityExtensions.FromString(src.Priority)
-                    : Domain.Enums.Priority.Low));
-        
+        // TaskTodo --> CreateTaskTodoDto
         CreateMap<TaskTodo, CreateTaskTodoDto>()
-            .ForMember(dest => dest.Priority, opt => opt.MapFrom(src => src.Priority.ToString()));
+            .ForMember(dest => dest.Priority, opt => opt.MapFrom(src => src.Priority.ToString()))
+            // CreateTaskTodoDto --> TaskTodo
+            .ReverseMap()
+            .ForMember(dest => dest.Priority, opt => 
+                opt.MapFrom(src => PriorityExtensions.FromString(src.Priority)));;
     }
 }

@@ -7,6 +7,12 @@ public class SignInDtoValidator : AbstractValidator<SignInDto>
 {
     public SignInDtoValidator()
     {
+        RuleFor(x => x.UserName)
+            .NotEmpty()
+            .WithMessage("UserName is required.")
+            .MaximumLength(100)
+            .WithMessage("UserName must be at most 100 characters long.");
+
         RuleFor(x => x.Email)
             .NotEmpty()
             .WithMessage("Email is required.")

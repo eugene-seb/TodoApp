@@ -5,7 +5,6 @@ using Application.Queries.TaskTodoQueries;
 using AutoMapper;
 using Domain.Exceptions;
 using MediatR;
-using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Caching.Distributed;
 using Microsoft.Extensions.Logging;
 

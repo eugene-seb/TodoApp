@@ -2,7 +2,7 @@ namespace Domain.Enums;
 
 public enum Priority
 {
-    Low,
+    LOW,
     MODERATED,
     HIGH
 }
@@ -17,7 +17,7 @@ public static class PriorityExtensions
         var priority = value.Trim().ToUpperInvariant();
         return priority switch
             {
-                "LOW" => Priority.Low,
+                "LOW" => Priority.LOW,
                 "MODERATE" or "MODERATED" => Priority.MODERATED,
                 "HIGH" => Priority.HIGH,
                 _ => throw new ArgumentException($"Unknown priority: {value}")

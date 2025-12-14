@@ -6,7 +6,6 @@ using Domain.Entities;
 using Domain.Exceptions;
 using MediatR;
 using Application.Interfaces;
-using Domain.Enums;
 
 namespace Application.Handlers.TaskTodoHandlers;
 
@@ -25,6 +24,7 @@ public class CreateTaskTodoHandler(
     public async Task<TaskTodoDto> Handle(CreateTaskTodoQuery request, CancellationToken cancellationToken)
     {
         TaskTodo? taskTodoCreated = null;
+
         await _unitOfWork.ExecuteWithStrategyAsync(async () =>
         {
             await _unitOfWork.BeginTransactionAsync(cancellationToken);
@@ -34,17 +34,10 @@ public class CreateTaskTodoHandler(
                 var userAccount = await _userAccountRepository.GetByIdAsync(userId, cancellationToken)
                     ?? throw new NotFoundException($"User with ID {userId} not found.");
 
-                var priority = PriorityExtensions.FromString(request.CreateTaskTodoDto.Priority);
-                var taskTodo = new TaskTodo
-                {
-                    Title = request.CreateTaskTodoDto.Title,
-                    Description = request.CreateTaskTodoDto.Description,
-                    Completed = request.CreateTaskTodoDto.Completed,
-                    Priority = priority,
-                    CreatedAt = DateTime.UtcNow,
-                    UserAccountId = userId,
-                    UserAccount = userAccount
-                };
+                var taskTodo = _mapper.Map<TaskTodo>(request.CreateTaskTodoDto);
+                taskTodo.CreatedAt = DateTime.UtcNow;
+                taskTodo.UserAccountId = userId;
+                taskTodo.UserAccount = userAccount;
 
                 taskTodoCreated = await _taskTodoRepository.AddAsync(taskTodo, cancellationToken);
                 await _unitOfWork.CommitAsync(cancellationToken);
@@ -55,6 +48,7 @@ public class CreateTaskTodoHandler(
                 throw;
             }
         }, cancellationToken);
+
         return _mapper.Map<TaskTodoDto>(taskTodoCreated!);
     }
 }

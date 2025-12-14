@@ -25,7 +25,10 @@ public class TaskTodoController(IMediator mediator) : ControllerBase
     [ProducesResponseType(typeof(TaskTodoDto), StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
-    public async Task<IActionResult> Create([FromBody][Required] CreateTaskTodoDto createTaskTodoDto, CancellationToken cancellationToken)
+    public async Task<IActionResult> Create(
+        [FromBody][Required] CreateTaskTodoDto createTaskTodoDto,
+        CancellationToken cancellationToken
+        )
     {
         var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
         if (string.IsNullOrEmpty(userId))
@@ -48,7 +51,12 @@ public class TaskTodoController(IMediator mediator) : ControllerBase
     [HttpGet]
     [ProducesResponseType(typeof(IEnumerable<TaskTodoDto>), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
-    public async Task<IActionResult> GetAll([FromQuery] bool? completed, [FromQuery] string? priority, [FromQuery] string? search, CancellationToken cancellationToken)
+    public async Task<IActionResult> GetAll(
+        [FromQuery] bool? completed,
+        [FromQuery] string? priority,
+        [FromQuery] string? search,
+        CancellationToken cancellationToken
+        )
     {
         var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
         if (string.IsNullOrEmpty(userId))
@@ -74,7 +82,10 @@ public class TaskTodoController(IMediator mediator) : ControllerBase
     [ProducesResponseType(typeof(TaskTodoDto), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
-    public async Task<IActionResult> Get(int taskId, CancellationToken cancellationToken)
+    public async Task<IActionResult> Get(
+        int taskId, 
+        CancellationToken cancellationToken
+        )
     {
         var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
         if (string.IsNullOrEmpty(userId))
@@ -99,7 +110,11 @@ public class TaskTodoController(IMediator mediator) : ControllerBase
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
-    public async Task<IActionResult> Update(int taskId, [FromBody][Required] UpdateTaskTodoDto updateTaskTodoDto, CancellationToken cancellationToken)
+    public async Task<IActionResult> Update(
+        int taskId, 
+        [FromBody][Required] UpdateTaskTodoDto updateTaskTodoDto, 
+        CancellationToken cancellationToken
+        )
     {
         var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
         if (string.IsNullOrEmpty(userId))
@@ -124,7 +139,10 @@ public class TaskTodoController(IMediator mediator) : ControllerBase
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
-    public async Task<IActionResult> Delete(int taskId, CancellationToken cancellationToken)
+    public async Task<IActionResult> Delete(
+        int taskId, 
+        CancellationToken cancellationToken
+        )
     {
         var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
         if (string.IsNullOrEmpty(userId))

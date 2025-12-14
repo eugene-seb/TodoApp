@@ -18,7 +18,6 @@ public class UpdateTaskTodoDtoValidator : AbstractValidator<UpdateTaskTodoDto>
             .NotNull();
 
         RuleFor(t => t.Priority)
-            .NotNull()
-            .IsInEnum();
+            .NotNull();
     }
 }

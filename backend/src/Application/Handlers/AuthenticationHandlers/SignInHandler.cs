@@ -55,7 +55,7 @@ public class SignInHandler(
         // Create Identity user object from registration data
         var user = new IdentityUser
         {
-            UserName = signInDto.Email,
+            UserName = signInDto.UserName,
             Email = signInDto.Email,
             PhoneNumber = signInDto.PhoneNumber
         };
