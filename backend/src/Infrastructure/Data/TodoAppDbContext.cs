@@ -101,6 +101,7 @@ public class TodoAppDbContext(DbContextOptions<TodoAppDbContext> options) : Iden
                     Completed = false,
                     Priority = Priority.HIGH,
                     CreatedAt = new DateTime(2025, 12, 11, 14, 0, 0, DateTimeKind.Utc),
+                    UpdatedAt = new DateTime(2025, 12, 11, 14, 0, 0, DateTimeKind.Utc),
                     UserAccountId = "1"
                 }
             );
