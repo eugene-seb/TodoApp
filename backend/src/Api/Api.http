@@ -30,6 +30,15 @@ Content-Type: application/json
 	"password": "My@Password.10"
 }
 
+### Login
+POST {{Api_HostAddress}}/api/Authentication/login
+Content-Type: application/json
+
+{
+	"email": "eugene@gmail.com",
+	"password": "My@Password.10"
+}
+
 ### Change password (requires Authorization header)
 POST {{Api_HostAddress}}/api/Authentication/change-password
 Content-Type: application/json
@@ -79,7 +88,7 @@ Authorization: Bearer {{jwt_token}}
 	"title": "Updated Task",
 	"description": "Updated details",
 	"completed": true,
-	"priority": "MODERATED",
+	"priority": "MODERATED"
 }
 
 ### Delete a specific task
