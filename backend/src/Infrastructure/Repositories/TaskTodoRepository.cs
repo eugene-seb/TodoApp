@@ -8,12 +8,9 @@ namespace Infrastructure.Repositories;
 
 public class TaskTodoRepository(TodoAppDbContext context, ILogger<TaskTodoRepository> logger) : ITaskTodoRepository
 {
-    private readonly TodoAppDbContext _context = context;
-    private readonly ILogger<TaskTodoRepository> _logger = logger;
-
     public async Task<IEnumerable<TaskTodo>> GetAllAsync(string userId, bool? completed, string? priority, string? search, CancellationToken cancellationToken)
     {
-        var query = _context.TaskTodos.AsQueryable();
+        var query = context.TaskTodos.AsQueryable();
 
         query = query.Where(t => t.UserAccountId == userId);
 
@@ -33,7 +30,7 @@ public class TaskTodoRepository(TodoAppDbContext context, ILogger<TaskTodoReposi
 
     public async Task<TaskTodo?> GetByIdAsync(string userId, int taskId, CancellationToken cancellationToken)
     {
-        return await _context.TaskTodos
+        return await context.TaskTodos
                     .Include(t => t.UserAccount)
                     .AsNoTracking()
                     .FirstOrDefaultAsync(
@@ -46,14 +43,14 @@ public class TaskTodoRepository(TodoAppDbContext context, ILogger<TaskTodoReposi
     {
         try
         {
-            await _context.TaskTodos.AddAsync(taskTodo, cancellationToken);
-            await _context.SaveChangesAsync(cancellationToken);
+            await context.TaskTodos.AddAsync(taskTodo, cancellationToken);
+            await context.SaveChangesAsync(cancellationToken);
 
             return taskTodo;
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Failed to add a task");
+            logger.LogError(ex, "Failed to add a task");
             throw;
         }
     }
@@ -62,12 +59,12 @@ public class TaskTodoRepository(TodoAppDbContext context, ILogger<TaskTodoReposi
     {
         try
         {
-            _context.TaskTodos.Update(taskTodo);
-            await _context.SaveChangesAsync(cancellationToken);
+            context.TaskTodos.Update(taskTodo);
+            await context.SaveChangesAsync(cancellationToken);
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, $"Failed to updated the task {taskTodo.Id}");
+            logger.LogError(ex, $"Failed to updated the task {taskTodo.Id}");
             throw;
         }
     }
@@ -76,19 +73,19 @@ public class TaskTodoRepository(TodoAppDbContext context, ILogger<TaskTodoReposi
     {
         try
         {
-            var taskTodo = await _context.TaskTodos
+            var taskTodo = await context.TaskTodos
                 .FirstOrDefaultAsync(
                     t => t.Id == taskId && t.UserAccountId == userId,
                     cancellationToken);
             if (taskTodo is not null)
             {
-                _context.TaskTodos.Remove(taskTodo);
-                await _context.SaveChangesAsync(cancellationToken);
+                context.TaskTodos.Remove(taskTodo);
+                await context.SaveChangesAsync(cancellationToken);
             }
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, $"An Error occured while deleting the task {taskId}");
+            logger.LogError(ex, $"An Error occured while deleting the task {taskId}");
         }
     }
 }

@@ -5,18 +5,21 @@ namespace Application.Interfaces.IServices;
 public interface ICacheService
 {
     public Task<TaskTodoDto?> GetTaskTodoFromCache(
-        string key,
+        int taskId,
+        string userId,
         CancellationToken cancellationToken
     );
 
     public Task AddTaskTodoToCache(
-        string key,
+        int taskId,
+        string userId,
         TaskTodoDto taskTodoDto,
         CancellationToken cancellationToken
     );
 
     public Task DeleteTaskFromCache(
-        string key,
+        int taskId,
+        string userId,
         CancellationToken cancellationToken
     );
 }

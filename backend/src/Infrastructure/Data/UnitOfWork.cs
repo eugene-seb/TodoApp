@@ -9,7 +9,6 @@ namespace Infrastructure.Data
     /// </summary>
     public class UnitOfWork(TodoAppDbContext context) : IUnitOfWork
     {
-        private readonly TodoAppDbContext _context = context;
         private IDbContextTransaction? _transaction;
 
         /// <summary>
@@ -18,11 +17,11 @@ namespace Infrastructure.Data
         public async Task BeginTransactionAsync(CancellationToken cancellationToken)
         {
             // Skip transaction if using InMemory provider (not supported)
-            var providerName = _context.Database.ProviderName;
+            var providerName = context.Database.ProviderName;
             if (providerName != null && providerName.Contains("InMemory"))
                 return;
             if (_transaction == null)
-                _transaction = await _context.Database.BeginTransactionAsync(cancellationToken);
+                _transaction = await context.Database.BeginTransactionAsync(cancellationToken);
         }
 
         /// <summary>
@@ -55,7 +54,7 @@ namespace Infrastructure.Data
         /// </summary>
         public async Task ExecuteWithStrategyAsync(Func<Task> operation, CancellationToken cancellationToken = default)
         {
-            var strategy = _context.Database.CreateExecutionStrategy();
+            var strategy = context.Database.CreateExecutionStrategy();
             await strategy.ExecuteAsync(
                 state: operation,
                 operation: async (ctx, op, ct) => { await op(); return true; },

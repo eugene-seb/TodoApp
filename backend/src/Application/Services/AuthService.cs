@@ -17,11 +17,6 @@ namespace Application.Services;
 public class AuthService(IConfiguration configuration): IAuthService
 {
     /// <summary>
-    /// Application configuration for JWT and other settings.
-    /// </summary>
-    private readonly IConfiguration _configuration = configuration;
-
-    /// <summary>
     /// Generates a JWT token for the specified user and roles.
     /// </summary>
     /// <param name="user">Identity user.</param>
@@ -32,17 +27,17 @@ public class AuthService(IConfiguration configuration): IAuthService
         var claims = GetClaims(user, roles);
 
         var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(
-            _configuration["Jwt:Key"] ?? throw new InvalidOperationException("JWT Key not configured")));
+            configuration["Jwt:Key"] ?? throw new InvalidOperationException("JWT Key not configured")));
         var creds = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
 
         int expiresMinutes = tokenLifetimeMinutes
-            ?? int.Parse(_configuration["Jwt:AccessTokenLifetimeMinutes"] ?? throw new InvalidOperationException("AccessTokenLifetimeMinutes not configured"));
+            ?? int.Parse(configuration["Jwt:AccessTokenLifetimeMinutes"] ?? throw new InvalidOperationException("AccessTokenLifetimeMinutes not configured"));
 
         var expires = DateTime.UtcNow.AddMinutes(expiresMinutes);
 
         var token = new JwtSecurityToken(
-            issuer: _configuration["Jwt:Issuer"],
-            audience: _configuration["Jwt:Audience"],
+            issuer: configuration["Jwt:Issuer"],
+            audience: configuration["Jwt:Audience"],
             claims: claims,
             expires: expires,
             signingCredentials: creds);
@@ -74,7 +69,7 @@ public class AuthService(IConfiguration configuration): IAuthService
         IList<string> roles)
     {
         int expiresMinutes = int.Parse(
-                _configuration["Jwt:AccessTokenLifetimeMinutes"] 
+                configuration["Jwt:AccessTokenLifetimeMinutes"] 
                 ?? throw new InvalidOperationException("AccessTokenLifetimeMinutes not configured")
             );
 

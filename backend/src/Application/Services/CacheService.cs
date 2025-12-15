@@ -14,10 +14,12 @@ public class CacheService(
     ) : ICacheService
 {
     public async Task<TaskTodoDto?> GetTaskTodoFromCache(
-        string key,
+        int taskId,
+        string userId,
         CancellationToken cancellationToken
     )
     {
+        var key = GetCacheKey(taskId, userId);
         var cacheJson = await cache.GetStringAsync(key, cancellationToken);
         if (cacheJson is not null)
         {
@@ -39,7 +41,8 @@ public class CacheService(
     }
 
     public async Task AddTaskTodoToCache(
-        string key,
+        int taskId,
+        string userId,
         TaskTodoDto taskTodoDto,
         CancellationToken cancellationToken
     )
@@ -50,6 +53,7 @@ public class CacheService(
         if (!double.TryParse(cacheExpiration, out var expirationMinutes))
             throw new InvalidOperationException("Cache Expiration is not a valid number");
 
+        var key = GetCacheKey(taskId, userId);
         await cache.SetStringAsync(
             key: key,
             value: JsonSerializer.Serialize(taskTodoDto),
@@ -58,10 +62,17 @@ public class CacheService(
     }
 
     public async Task DeleteTaskFromCache(
-        string key,
+        int taskId,
+        string userId,
         CancellationToken cancellationToken
     )
     {
+        var key = GetCacheKey(taskId, userId);
         await cache.RemoveAsync(key, cancellationToken);
     }
+
+    private string GetCacheKey(
+        int taskId,
+        string userId
+    ) => $"task:{taskId}:{userId}";
 }
