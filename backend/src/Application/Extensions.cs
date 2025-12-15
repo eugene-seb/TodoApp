@@ -29,6 +29,7 @@ public static class Extensions
 
             // Register the services in the DI container
             .AddScoped<IAuthService, AuthService>()
+            .AddScoped<ICacheService, CacheService>()
 
             // Register the authentication handlers in the DI container
             .AddMediatR(cfg => cfg.RegisterServicesFromAssemblyContaining<LogInHandler>())
