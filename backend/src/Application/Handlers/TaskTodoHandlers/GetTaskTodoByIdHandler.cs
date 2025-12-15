@@ -1,53 +1,48 @@
-using System.Text.Json;
 using Application.DTOs.TaskTodoDtos;
 using Application.Interfaces.IRepositories;
+using Application.Interfaces.IServices;
 using Application.Queries.TaskTodoQueries;
 using AutoMapper;
 using Domain.Exceptions;
 using MediatR;
-using Microsoft.Extensions.Caching.Distributed;
-using Microsoft.Extensions.Logging;
 
 namespace Application.Handlers.TaskTodoHandlers;
 
 public class GetTaskTodoByIdHandler(
     ITaskTodoRepository taskTodoRepository,
-    IDistributedCache cache,
-    ILogger<GetAllTaskTodoHandler> logger,
+    ICacheService cacheService,
     IMapper mapper
     ) : IRequestHandler<GetTaskTodoByIdQuery, TaskTodoDto>
 {
-    private readonly ITaskTodoRepository _taskTodoRepository = taskTodoRepository;
-    private readonly ILogger<GetAllTaskTodoHandler> _logger = logger;
-    private readonly IMapper _mapper = mapper;
-
     public async Task<TaskTodoDto> Handle(GetTaskTodoByIdQuery request, CancellationToken cancellationToken)
     {
-        string cacheKey = $"task:{request.UserId}";
-        var cacheJson = await cache.GetStringAsync(cacheKey, token: cancellationToken);
-        if (cacheJson is not null)
-        {
-            return JsonSerializer.Deserialize<TaskTodoDto>(cacheJson) 
-                ?? throw new InvalidOperationException("Cached TaskTodoDto could not be deserialized.");
-        }
+        var taskTodoDto = await cacheService.GetTaskTodoFromCache(
+            taskId: request.TaskId,
+            userId: request.UserId,
+            cancellationToken: cancellationToken
+        );
 
-        _logger.LogInformation($"Cache missing for {cacheKey}");
-        
-        var taskTodo = await _taskTodoRepository
+        if (taskTodoDto is not null)
+            return taskTodoDto;
+        else
+        {
+            var taskTodo = await taskTodoRepository
             .GetByIdAsync(
                 userId: request.UserId,
                 taskId: request.TaskId,
                 cancellationToken: cancellationToken)
-            ?? throw new NotFoundException($"Task not found: Id {request.TaskId}");
+            ?? throw new NotFoundException($"Task not found: TaskId {request.TaskId}");
 
-        var taskTodoDto = _mapper.Map<TaskTodoDto>(taskTodo);
+            taskTodoDto = mapper.Map<TaskTodoDto>(taskTodo);
 
-        await cache.SetStringAsync(
-            key: cacheKey, 
-            value: JsonSerializer.Serialize(taskTodoDto), 
-            options: new DistributedCacheEntryOptions { AbsoluteExpirationRelativeToNow = TimeSpan.FromMinutes(10) }, 
-            token: cancellationToken);
+            await cacheService.AddTaskTodoToCache(
+                userId: request.UserId,
+                taskId: request.TaskId,
+                taskTodoDto: taskTodoDto,
+                cancellationToken: cancellationToken
+            );
 
-        return taskTodoDto;
+            return taskTodoDto;
+        }
     }
 }

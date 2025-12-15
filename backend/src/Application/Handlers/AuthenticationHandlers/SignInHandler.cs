@@ -20,31 +20,6 @@ public class SignInHandler(
     ) : IRequestHandler<SignInQuery, UserAuthenticatedDto>
 {
     /// <summary>
-    /// Repository for accessing user account domain data.
-    /// </summary>
-    private readonly IUserAccountRepository _userAccountRepository = userAccountRepository;
-
-    /// <summary>
-    /// Unit of work for transaction management.
-    /// </summary>
-    private readonly IUnitOfWork _unitOfWork = unitOfWork;
-
-    /// <summary>
-    /// ASP.NET Identity user manager for authentication operations.
-    /// </summary>
-    private readonly UserManager<IdentityUser> _userManager = userManager;
-
-    /// <summary>
-    /// Service for authentication logic (JWT generation, user mapping, etc).
-    /// </summary>
-    private readonly IAuthService _authService = authService;
-
-    /// <summary>
-    /// Logger for authentication events.
-    /// </summary>
-    private readonly ILogger<SignInHandler> _logger = logger;
-
-    /// <summary>
     /// Registers a new user and returns authentication info.
     /// </summary>
     /// <param name="userSignInDto">Registration data.</param>
@@ -61,25 +36,25 @@ public class SignInHandler(
         };
 
         // Attempt to create user in Identity system
-        var result = await _userManager
+        var result = await userManager
             .CreateAsync(user: user, signInDto.Password);
 
         if (!result.Succeeded)
             throw new InvalidOperationException("User registration failed: " + string.Join(", ", result.Errors.Select(e => e.Description)));
 
         // Assign default role to new user
-        await _userManager
+        await userManager
             .AddToRoleAsync(
                 user: user,
                 role: nameof(UserRole.USER)
             );
-        _logger.LogInformation("User {Email} registered successfully", signInDto.Email);
+        logger.LogInformation("User {Email} registered successfully", signInDto.Email);
 
         UserAccount? userAccount = null;
         UserAuthenticatedDto? resultDto = null;
-        await _unitOfWork.ExecuteWithStrategyAsync(async () =>
+        await unitOfWork.ExecuteWithStrategyAsync(async () =>
         {
-            await _unitOfWork.BeginTransactionAsync(cancellationToken: cancellationToken);
+            await unitOfWork.BeginTransactionAsync(cancellationToken: cancellationToken);
             try
             {
                 // Create domain user account entity
@@ -90,19 +65,19 @@ public class SignInHandler(
                     LastName = signInDto.LastName,
                     CreatedAt = DateTime.UtcNow
                 };
-                await _userAccountRepository
+                await userAccountRepository
                     .AddAsync(
                             userAccount: userAccount,
                             cancellationToken: cancellationToken
                             );
-                await _unitOfWork.CommitAsync(cancellationToken: cancellationToken);
+                await unitOfWork.CommitAsync(cancellationToken: cancellationToken);
 
                 // Retrieve roles and generate JWT token
-                var roles = await _userManager.GetRolesAsync(user);
-                var token = _authService.GenerateJwtToken(user, roles);
+                var roles = await userManager.GetRolesAsync(user);
+                var token = authService.GenerateJwtToken(user, roles);
 
                 // Map to authentication DTO
-                resultDto = _authService.GetUserAuthenticatedDto(
+                resultDto = authService.GetUserAuthenticatedDto(
                         identityUser: user,
                         userAccount: userAccount,
                         token: token,
@@ -112,7 +87,7 @@ public class SignInHandler(
             catch
             {
                 // Rollback transaction on error
-                await _unitOfWork.RollbackAsync(cancellationToken: cancellationToken);
+                await unitOfWork.RollbackAsync(cancellationToken: cancellationToken);
                 throw;
             }
         }, cancellationToken);

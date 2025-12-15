@@ -11,18 +11,15 @@ public class GetAllTaskTodoHandler(
     IMapper mapper
     ) : IRequestHandler<GetAllTaskTodoQuery, IEnumerable<TaskTodoDto>>
 {
-    private readonly ITaskTodoRepository _taskTodoRepository = taskTodoRepository;
-    private readonly IMapper _mapper = mapper;
-
     public async Task<IEnumerable<TaskTodoDto>> Handle(GetAllTaskTodoQuery request, CancellationToken cancellationToken)
     {
-        var taskTodos = await _taskTodoRepository.GetAllAsync(
+        var taskTodos = await taskTodoRepository.GetAllAsync(
             userId: request.UserId,
             completed: request.Completed,
             priority: request.Priority,
             search: request.Search,
             cancellationToken: cancellationToken);
 
-        return _mapper.Map<IEnumerable<TaskTodoDto>>(taskTodos);
+        return mapper.Map<IEnumerable<TaskTodoDto>>(taskTodos);
     }
 }

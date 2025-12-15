@@ -15,22 +15,7 @@ public class LogInHandler(
     IAuthService authService,
     ILogger<LogInHandler> logger
     ) : IRequestHandler<LogInQuery, UserAuthenticatedDto>
-{private readonly ILogger<LogInHandler> _logger = logger;
-    /// <summary>
-    /// Repository for accessing user account domain data.
-    /// </summary>
-    private readonly IUserAccountRepository _userAccountRepository = userAccountRepository;
-
-    /// <summary>
-    /// ASP.NET Identity user manager for authentication operations.
-    /// </summary>
-    private readonly UserManager<IdentityUser> _userManager = userManager;
-
-    /// <summary>
-    /// Service for authentication logic (JWT generation, user mapping, etc).
-    /// </summary>
-    private readonly IAuthService _authService = authService;
-
+{
     /// <summary>
     /// Authenticates a user and returns authentication info.
     /// </summary>
@@ -40,27 +25,27 @@ public class LogInHandler(
     {
         var signInDto = request.UserLogInDto;
         // Find user by email
-        var user = await _userManager.FindByEmailAsync(email: signInDto.Email);
+        var user = await userManager.FindByEmailAsync(email: signInDto.Email);
         // Validate password
-        if (user == null || !await _userManager.CheckPasswordAsync(user, signInDto.Password))
+        if (user == null || !await userManager.CheckPasswordAsync(user, signInDto.Password))
         {
             throw new UnauthorizedException("Email or password incorrect");
         }
 
         // Retrieve roles and generate JWT token
-        var roles = await _userManager.GetRolesAsync(user: user);
-        var token = _authService.GenerateJwtToken(user, roles);
+        var roles = await userManager.GetRolesAsync(user: user);
+        var token = authService.GenerateJwtToken(user, roles);
 
         // Get domain user account info
-        var userAccount = await _userAccountRepository
+        var userAccount = await userAccountRepository
             .GetByIdAsync(
                 id: user.Id,
                 cancellationToken: cancellationToken
             );
-            _logger.LogInformation($"{userAccount?.FirstName ?? "nn-null"} {user.Id}");
+        logger.LogInformation($"{userAccount?.FirstName ?? "nn-null"} {user.Id}");
 
         // Map to authentication DTO
-        return _authService.GetUserAuthenticatedDto(
+        return authService.GetUserAuthenticatedDto(
                     identityUser: user,
                     userAccount: userAccount,
                     token: token,

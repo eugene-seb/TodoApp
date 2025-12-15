@@ -16,39 +16,34 @@ public class CreateTaskTodoHandler(
     IMapper mapper
     ) : IRequestHandler<CreateTaskTodoQuery, TaskTodoDto>
 {
-    private readonly ITaskTodoRepository _taskTodoRepository = taskTodoRepository;
-    private readonly IUserAccountRepository _userAccountRepository = userAccountRepository;
-    private readonly IUnitOfWork _unitOfWork = unitOfWork;
-    private readonly IMapper _mapper = mapper;
-
     public async Task<TaskTodoDto> Handle(CreateTaskTodoQuery request, CancellationToken cancellationToken)
     {
         TaskTodo? taskTodoCreated = null;
 
-        await _unitOfWork.ExecuteWithStrategyAsync(async () =>
+        await unitOfWork.ExecuteWithStrategyAsync(async () =>
         {
-            await _unitOfWork.BeginTransactionAsync(cancellationToken);
+            await unitOfWork.BeginTransactionAsync(cancellationToken);
             try
             {
                 var userId = request.UserId;
-                var userAccount = await _userAccountRepository.GetByIdAsync(userId, cancellationToken)
+                var userAccount = await userAccountRepository.GetByIdAsync(userId, cancellationToken)
                     ?? throw new NotFoundException($"User with ID {userId} not found.");
 
-                var taskTodo = _mapper.Map<TaskTodo>(request.CreateTaskTodoDto);
+                var taskTodo = mapper.Map<TaskTodo>(request.CreateTaskTodoDto);
                 taskTodo.CreatedAt = DateTime.UtcNow;
                 taskTodo.UserAccountId = userId;
                 taskTodo.UserAccount = userAccount;
 
-                taskTodoCreated = await _taskTodoRepository.AddAsync(taskTodo, cancellationToken);
-                await _unitOfWork.CommitAsync(cancellationToken);
+                taskTodoCreated = await taskTodoRepository.AddAsync(taskTodo, cancellationToken);
+                await unitOfWork.CommitAsync(cancellationToken);
             }
             catch
             {
-                await _unitOfWork.RollbackAsync(cancellationToken);
+                await unitOfWork.RollbackAsync(cancellationToken);
                 throw;
             }
         }, cancellationToken);
 
-        return _mapper.Map<TaskTodoDto>(taskTodoCreated!);
+        return mapper.Map<TaskTodoDto>(taskTodoCreated!);
     }
 }

@@ -8,11 +8,6 @@ public class ChangePasswordHandler(UserManager<IdentityUser> userManager)
     : IRequestHandler<ChangePasswordQuery, IdentityResult>
 {
     /// <summary>
-    /// ASP.NET Identity user manager for authentication operations.
-    /// </summary>
-    private readonly UserManager<IdentityUser> _userManager = userManager;
-
-    /// <summary>
     /// Changes the password for a user.
     /// </summary>
     /// <param name="userId">User identifier.</param>
@@ -23,12 +18,12 @@ public class ChangePasswordHandler(UserManager<IdentityUser> userManager)
     {
         var changePasswordDto = request.UserChangePasswordDto;
         // Find user by ID
-        var user = await _userManager.FindByIdAsync(userId: request.UserId);
+        var user = await userManager.FindByIdAsync(userId: request.UserId);
         if (user is null || changePasswordDto is null)
             return IdentityResult.Failed(new IdentityError { Description = "User not found" });
 
         // Attempt password change
-        return await _userManager
+        return await userManager
             .ChangePasswordAsync(
                 user: user,
                 currentPassword: changePasswordDto.CurrentPassword,

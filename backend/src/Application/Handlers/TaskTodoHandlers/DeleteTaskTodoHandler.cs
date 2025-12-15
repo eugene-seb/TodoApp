@@ -3,27 +3,26 @@ using Application.Queries.TaskTodoQueries;
 using Domain.Exceptions;
 using MediatR;
 using Application.Interfaces;
+using Application.Interfaces.IServices;
 
 namespace Application.Handlers.TaskTodoHandlers;
 
 public class DeleteTaskTodoHandler(
     ITaskTodoRepository taskTodoRepository,
+    ICacheService cacheService,
     IUnitOfWork unitOfWork
     ) : IRequestHandler<DeleteTaskTodoQuery, Unit>
 {
-    private readonly ITaskTodoRepository _taskTodoRepository = taskTodoRepository;
-    private readonly IUnitOfWork _unitOfWork = unitOfWork;
-
     public async Task<Unit> Handle(DeleteTaskTodoQuery request, CancellationToken cancellationToken)
     {
-        await _unitOfWork.ExecuteWithStrategyAsync(async () =>
+        await unitOfWork.ExecuteWithStrategyAsync(async () =>
         {
-            await _unitOfWork.BeginTransactionAsync(cancellationToken);
+            await unitOfWork.BeginTransactionAsync(cancellationToken);
             try
             {
                 var userId = request.UserId;
                 var taskId = request.TaskId;
-                var taskTodo = await _taskTodoRepository
+                var taskTodo = await taskTodoRepository
                     .GetByIdAsync(
                         userId: userId,
                         taskId: taskId,
@@ -33,15 +32,21 @@ public class DeleteTaskTodoHandler(
                 if (taskTodo.UserAccountId != userId)
                     throw new UnauthorizedException("Can't access that task.");
 
-                await _taskTodoRepository.DeleteAsync(
+                await taskTodoRepository.DeleteAsync(
                     userId: userId,
                     taskId: taskId,
                     cancellationToken: cancellationToken);
-                await _unitOfWork.CommitAsync(cancellationToken);
+                await unitOfWork.CommitAsync(cancellationToken);
+
+                await cacheService.DeleteTaskFromCache(
+                    userId: request.UserId,
+                    taskId: request.TaskId,
+                    cancellationToken: cancellationToken
+                );
             }
             catch
             {
-                await _unitOfWork.RollbackAsync(cancellationToken);
+                await unitOfWork.RollbackAsync(cancellationToken);
                 throw;
             }
         }, cancellationToken);
