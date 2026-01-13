@@ -1,6 +1,6 @@
 # TodoApp 📝
 
-A production-grade, clean-architecture Todo App template using ASP.NET Core 10 (Web API), Angular 20, PostgreSQL, and .NET Aspire for orchestration. This template is designed for extensibility, maintainability, and best practices in modern web development.
+A production-grade, clean-architecture Todo App using ASP.NET Core 10 (Web API), Angular 20, PostgreSQL, and .NET Aspire for orchestration. This App is designed for extensibility, maintainability, and best practices in modern web development.
 
 ## Features ✨
 - **Backend:** ASP.NET Core 10, Clean Architecture (Domain, Application, Infrastructure, Api)

@@ -1,6 +1,6 @@
-## Plan: Production-Grade Todo App Template (ASP.NET Core 10, Angular 20, PostgreSQL, Aspire)
+## Plan: Production-Grade Todo App (ASP.NET Core 10, Angular 20, PostgreSQL, Aspire)
 
-This plan details a reusable, clean-architecture Todo App template using ASP.NET Core 10 (Web API), Angular 20, PostgreSQL, and .NET Aspire for orchestration. It covers project structure, setup commands, package lists, orchestration, and best practices for a production-ready, extensible solution.
+This plan details a reusable, clean-architecture Todo App using ASP.NET Core 10 (Web API), Angular 20, PostgreSQL, and .NET Aspire for orchestration. It covers project structure, setup commands, package lists, orchestration, and best practices for a production-ready, extensible solution.
 
 ---
 
