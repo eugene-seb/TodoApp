@@ -1,0 +1,17 @@
+using System.ComponentModel.DataAnnotations;
+
+namespace Application.DTOs.TaskTodoDtos;
+
+public class CreateTaskTodoDto
+{
+    [Required]
+    public required string Title { get; set; }
+
+    public string? Description { get; set; } = string.Empty;
+
+    [Required]
+    public bool Completed { get; set; }
+
+    [Required]
+    public required string Priority { get; set; }
+}

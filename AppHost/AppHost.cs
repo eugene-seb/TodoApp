@@ -26,10 +26,15 @@ var backend = builder.AddProject<Api>("TodoApp-Api")
         .WithEnvironment("ConnectionStrings__TodoAppDb", datatbase)
         .WithEnvironment("Jwt__Issuer", "TodoApp")
         .WithEnvironment("Jwt__Audience", "TodoAppUser")
-        .WithEnvironment("Jwt__Key", jwtKey);
+        .WithEnvironment("Jwt__Key", jwtKey)
+        .WithEnvironment("Jwt__AccessTokenLifetimeMinutes", "15")
+        .WithEnvironment("Jwt__RefreshTokenLifetimeDays", "7");
 
-// Add the frontend to be orchestrated by Aspire
-builder.AddProject(name: "TodoApp-Frontend", projectPath: "../frontend")
+// Add the frontend 
+builder.AddJavaScriptApp(name: "TodoApp-Frontend", appDirectory: "../frontend", runScriptName: "dev")
+        .WithRunScript("start")
+        .WithHttpEndpoint(targetPort: 4200)
+        .WithReference(backend)
         .WaitFor(backend);
 
 builder.Build().Run();

@@ -1,6 +1,96 @@
 @Api_HostAddress = http://localhost:5199
+# Get after registration or login
+@jwt_token = token
 
-GET {{Api_HostAddress}}/weatherforecast/
-Accept: application/json
 
-###
+#################################################################################################
+# USER
+#################################################################################################
+# AuthenticationController endpoints
+
+### Signin
+POST {{Api_HostAddress}}/api/Authentication/register
+Content-Type: application/json
+
+{
+	"username": "eug",
+	"email": "eugene@gmail.com",
+	"password": "My@Password.10",
+	"firstName": "John",
+	"lastName": "Doe",
+	"PhoneNumber": "1234567890"
+}
+
+### Login
+POST {{Api_HostAddress}}/api/Authentication/login
+Content-Type: application/json
+
+{
+	"email": "johndoe@gmail.com",
+	"password": "My@Password.10"
+}
+
+### Login
+POST {{Api_HostAddress}}/api/Authentication/login
+Content-Type: application/json
+
+{
+	"email": "eugene@gmail.com",
+	"password": "My@Password.10"
+}
+
+### Change password (requires Authorization header)
+POST {{Api_HostAddress}}/api/Authentication/change-password
+Content-Type: application/json
+Authorization: Bearer {{jwt_token}}
+
+{
+	"currentPassword": "string",
+	"newPassword": "string",
+	"confirmNewPassword": "string"
+}
+
+#################################################################################################
+# TASK
+#################################################################################################
+# TaskTodoController endpoints (all require Authorization header)
+
+### Create a new task
+POST {{Api_HostAddress}}/api/TaskTodo
+Content-Type: application/json
+Authorization: Bearer {{jwt_token}}
+
+{
+	"title": "Sample Task",
+	"description": "Task details",
+	"completed": false,
+	"priority": "High"
+}
+
+### Get all tasks
+GET {{Api_HostAddress}}/api/TaskTodo
+Authorization: Bearer {{jwt_token}}
+
+### Get all tasks with filters
+GET {{Api_HostAddress}}/api/TaskTodo?completed=true&priority=High&search=keyword
+Authorization: Bearer {{jwt_token}}
+
+### Get a specific task by ID
+GET {{Api_HostAddress}}/api/TaskTodo/1
+Authorization: Bearer {{jwt_token}}
+
+### Update a specific task
+PUT {{Api_HostAddress}}/api/TaskTodo/2
+Content-Type: application/json
+Authorization: Bearer {{jwt_token}}
+
+{
+	"title": "Updated Task",
+	"description": "Updated details",
+	"completed": true,
+	"priority": "MODERATED"
+}
+
+### Delete a specific task
+DELETE {{Api_HostAddress}}/api/TaskTodo/1
+Authorization: Bearer {{jwt_token}}

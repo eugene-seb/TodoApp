@@ -1,52 +1,56 @@
-## Plan: Production-Grade Todo App Template (ASP.NET Core 10, Angular 20, PostgreSQL, Aspire)
+## Plan: Production-Grade Todo App (ASP.NET Core 10, Angular 20, PostgreSQL, Aspire)
 
-This plan details a reusable, clean-architecture Todo App template using ASP.NET Core 10 (Web API), Angular 20, PostgreSQL, and .NET Aspire for orchestration. It covers project structure, setup commands, package lists, orchestration, and best practices for a production-ready, extensible solution.
+This plan details a reusable, clean-architecture Todo App using ASP.NET Core 10 (Web API), Angular 20, PostgreSQL, and .NET Aspire for orchestration. It covers project structure, setup commands, package lists, orchestration, and best practices for a production-ready, extensible solution.
 
 ---
 
 ### 1. Project Structure
 
-#### Backend (`/backend`) | `Domain -> Application -> Infrastructure -> Api`
+#### Backend (`/backend`) | `Domain → Application → Infrastructure → Api`
 
-- **/src**
-  - **/Domain**: Entities, interfaces (pure business logic)
-    - `Entities/Task.cs`, `Entities/User.cs`
-    - `Interfaces/IUserRepository.cs`, etc.
-  - **/Application**: DTOs, validators, handlers (vertical slices)
-    - `Features/Tasks/`
-      - `CreateTask.cs`, `GetTasks.cs`, etc.
-    - `Features/Auth/`
-      - `Login.cs`, `Register.cs`, etc.
-    - `Common/` (DTOs, validators)
-  - **/Infrastructure**: EF Core, PostgreSQL, JWT, repositories
-    - `Persistence/`
-      - `AppDbContext.cs`, migrations
-    - `Auth/`
-      - `JwtService.cs`, `RefreshTokenStore.cs`
-  - **/Api**: Minimal API endpoints, grouped by feature
-    - `Features/TasksEndpoints.cs`
-    - `Features/AuthEndpoints.cs`
-    - `Program.cs`, `appsettings.json`
-    - `Middlewares/` (error handling, problem details)
-- **/tests**: Unit/integration tests
+-   **/src**
+    -   **/Domain**: Pure business logic
+        -   `Entities/TaskTodo.cs`, `Entities/UserAccount.cs`, ...
+        -   `Enums/`, `Exceptions/`
+        -   `Interfaces/` (e.g., `IUserRepository.cs`)
+    -   **/Application**: DTOs, validators, handlers, mapping, interfaces
+        -   `DTOs/TaskTodoDtos/`, `DTOs/UserAccountDtos/`
+        -   `Handlers/` (CQRS handlers)
+        -   `Validators/`
+        -   `MappingProfiles.cs`
+        -   `Interfaces/IServices/`
+    -   **/Infrastructure**: Data access, JWT, repositories, extensions
+        -   `Data/AppDbContext.cs`, migrations
+        -   `Repositories/`
+        -   `Extensions.cs`
+    -   **/Api**: Controllers, middleware, endpoints, config
+        -   `Controllers/TaskTodoController.cs`, `Controllers/AuthenticationController.cs`
+        -   `Middleware/ExceptionHandlingMiddleware.cs`, ...
+        -   `Extensions.cs`, `Program.cs`, `appsettings.json`
+        -   `Properties/launchSettings.json`
+    -   **/ServiceDefaults**: OpenTelemetry, HealthCheck
+-   **/tests**: Unit/integration tests
 
 #### Frontend (`/frontend`)
-- **/src/app**
-  - **/features/tasks**: List, add/edit, service, models
-  - **/features/auth**: Login, register, service
-  - **/core**: Http client, interceptors, loading, error handler
-  - **/shared**: UI components, pipes, etc.
-- **/environments**: API URLs, config
+
+-   **/src/app**
+    -   **/features/taskTodos**: List, add/edit, service, models
+    -   **/features/auth**: Login, register, service
+    -   **/core**: Http client, interceptors, loading, error handler
+    -   **/shared**: UI components, pipes, etc.
+-   **/environments**: API URLs, config
 
 #### AppHost (`/AppHost`)
-- **/aspire.AppHost**: Compose API, Angular, PostgreSQL
-- **/docker**: Dockerfiles, compose files if needed
+
+-   **/AppHost**: Compose API, Angular, PostgreSQL
+-   **/docker**: Dockerfile
 
 ---
 
 ### 2. Project creation
 
 #### Backend
+
 ```powershell
 # Create solution and projects
 dotnet new sln -n TodoApp
@@ -63,14 +67,17 @@ dotnet add backend/src/Api reference backend/src/Application backend/src/Infrast
 ```
 
 #### Frontend
+
 ```powershell
 # Create Angular app
 npm create @angular@20 frontend
 ```
 
 #### AppHost
+
 ```powershell
 # Create Aspire AppHost
+dotnet tool install -g Aspire.Cli
 dotnet new aspire-apphost -n AppHost
 dotnet sln TodoApp.sln add Apphost
 dotnet add AppHost reference backend/src/Api
@@ -86,6 +93,7 @@ dotnet add AppHost reference backend/src/Api
 # Add PostgreSQL
 dotnet add AppHost package Aspire.Hosting.PostgreSQL
 dotnet add AppHost package Aspire.Hosting.Redis
+dotnet add AppHost package Aspire.Hosting.Javascript
 ```
 
 #### 3.2 Dependencies in backend
@@ -93,20 +101,24 @@ dotnet add AppHost package Aspire.Hosting.Redis
 ```powershell
 # In Infrastructure
 dotnet add backend/src/Infrastructure package Aspire.Npgsql.EntityFrameworkCore.PostgreSQL
-dotnet add backend/src/Infrastructure package Microsoft.EntityFrameworkCore.Design
+dotnet add backend/src/Infrastructure package Microsoft.EntityFrameworkCore
+dotnet add backend/src/Infrastructure package Microsoft.AspNetCore.Identity
+dotnet add backend/src/Infrastructure package Microsoft.AspNetCore.Identity.EntityFrameworkCore
+dotnet add backend/src/Infrastructure package Microsoft.AspNetCore.Authentication.JwtBearer
 dotnet add backend/src/Infrastructure package Microsoft.Extensions.Configuration.UserSecrets
 dotnet add backend/src/Infrastructure package Aspire.StackExchange.Redis.DistributedCaching
 
 # In Application
 dotnet add backend/src/Application package MediatR
-dotnet add backend/src/Application package FluentValidation
+dotnet add backend/src/Application package FluentValidation.AspNetCore
 dotnet add backend/src/Application package AutoMapper.Extensions.Microsoft.DependencyInjection
 dotnet add backend/src/Application package Microsoft.Extensions.Hosting.Abstractions
+dotnet add backend/src/Application package System.IdentityModel.Tokens.Jwt
 
 # In Api
 dotnet add backend/src/Api package Swashbuckle.AspNetCore
-dotnet add backend/src/Api package Microsoft.AspNetCore.Authentication.JwtBearer
 dotnet add backend/src/Api package Asp.Versioning.Http
+dotnet add backend/src/Api package Microsoft.EntityFrameworkCore.Design
 ```
 
 #### 3.3 Dependencies in frontend
@@ -125,15 +137,16 @@ npm install @angular-eslint/builder @angular-eslint/eslint-plugin @angular-eslin
 
 ### 4. Aspire AppHost Setup
 
-- **API Service**: Add as a project reference in Aspire.
-- **PostgreSQL**: Add as a resource in Aspire, with volume mapping for data persistence.
-- **Angular Frontend**: Add as a project or static site in Aspire.
-- **Environment Variables**:
-  - `ConnectionStrings__TodoAppDb`: PostgreSQL connection string
-  - `Jwt__Key`, `Jwt__Issuer`, `Jwt__Audience`
-- **Secrets**: Use Aspire secrets.
+-   **API Service**: Add as a project reference in Aspire.
+-   **PostgreSQL**: Add as a resource in Aspire, with volume mapping for data persistence.
+-   **Angular Frontend**: Add as a project or static site in Aspire.
+-   **Environment Variables**:
+    -   `ConnectionStrings__TodoAppDb`: PostgreSQL connection string
+    -   `Jwt__Key`, `Jwt__Issuer`, `Jwt__Audience`
+-   **Secrets**: Use Aspire secrets.
 
 set secret value:
+
 ```powershell
 cd AppHost
 # Generate the key
@@ -145,31 +158,51 @@ dotnet user-secrets set "Parameters:Jwt-Key" "d8a9b2c3-4e5f-6a7b-8c9d-0e1f2a3b4c
 ```json
 // Api's appsettings.json
 {
-  "ConnectionStrings": {
-    "TodoAppDb": ""
-  },
-  "Jwt": {
-    "Key": "",
-    "Issuer": "",
-    "Audience": ""
-  }
+    "ConnectionStrings": {
+        "TodoAppDb": ""
+    },
+    "Jwt": {
+        "Key": "",
+        "Issuer": "",
+        "Audience": "",
+        "AccessTokenLifetimeMinutes": 15,
+        "RefreshTokenLifetimeDays": 7
+    }
 }
 ```
+
 ---
 
 ### 5. Step-by-Step Implementation Guide
 
 #### Backend
-1. **Create solution and projects** as above.
-2. **Define domain entities** (`Task`, `User`) in `/Domain/Entities`.
-3. **Create DTOs, validators, handlers** in `/Application/Features/Tasks` and `/Features/Auth`.
-4. **Configure EF Core** in `/Infrastructure/Persistence/AppDbContext.cs`.
-5. **Implement JWT authentication** in `/Infrastructure/Auth`.
-6. **Setup minimal API endpoints** in `/Api/Features/TasksEndpoints.cs`, `/Features/AuthEndpoints.cs`.
-7. **Add global error handling** middleware.
+
+1. **Create the solution and projects** following the steps above.
+2. **Define the domain layer**
+
+-   Create entities (`TaskTodo`, `User`) and enums in `/Domain/Entities`.
+
+3. **Define the infrastructure layer:**
+
+-   Implement repositories, DbContext, and extension methods in `/Infrastructure`.
+
+4. **Define the application layer:**
+
+-   Add interfaces, DTOs, validators, mapping profiles.
+-   Implement handlers
+
+5. **Implement JWT authentication**
+
+-   Add authentication logic in `/Infrastructure/Auth` and related extensions.
+
+6. **Setup Controlllers**
+7. **Add global error handling** in `/Api/Middlewares`.
 8. **Configure Swagger** with JWT support.
-9. **Add API versioning**.
-10. **Run migrations** and test API:
+
+-   Enable API documentation and authentication testing.
+
+9. **Run migrations:**
+
 ```powershell
 # Add EF Core migrations
 dotnet tool install --global dotnet-ef
@@ -178,7 +211,12 @@ dotnet ef migrations add InitialCreate --project backend/src/Infrastructure --st
 dotnet ef database update --project backend/src/Infrastructure --startup-project backend/src/Api
 ```
 
+10. **Test API**
+
+---
+
 #### Frontend
+
 1. **Generate Angular app** with routing and standalone components.
 2. **Create feature folders** for tasks and auth.
 3. **Implement models, services, and components** for tasks and auth.
@@ -187,87 +225,6 @@ dotnet ef database update --project backend/src/Infrastructure --startup-project
 6. **Configure environments** for API URLs.
 7. **Run and test frontend**.
 
-#### AppHost
-1. **Create Aspire AppHost**.
-2. **Add API, Angular, and PostgreSQL** as services/resources.
-3. **Configure environment variables and secrets**.
-4. **Map PostgreSQL volume** for data persistence.
-5. **Run Aspire AppHost** to start all services.
-
----
-
-### 6. Best Practices
-
-- Use **feature folders** for vertical slices.
-- Apply **SOLID** and **DRY** principles.
-- Use **async/await** everywhere.
-- Add **unit/integration tests**.
-- Use **ESLint/Prettier** for Angular, **EditorConfig** for .NET.
-- Use **PascalCase** for C#, **camelCase** for TypeScript.
-- Store secrets securely (Aspire secrets, user-secrets).
-- Use **problem details** for error responses.
-
----
-
-### 7. Optional Improvements
-
-- Add **Redis** for caching.
-- Integrate **Serilog** for logging.
-- Add **OpenTelemetry** for metrics/tracing.
-- Implement **health checks** endpoint.
-- Add **rate limiting** middleware.
-
----
-
-### 8. Key File Examples
-
-#### `appsettings.json` (API)
-```json
-{
-  "ConnectionStrings": {
-    "Default": "Host=localhost;Database=todoapp;Username=postgres;Password=yourpassword"
-  },
-  "Jwt": {
-    "Key": "your-very-strong-secret",
-    "Issuer": "TodoApp",
-    "Audience": "TodoAppUsers",
-    "AccessTokenLifetimeMinutes": 15,
-    "RefreshTokenLifetimeDays": 7
-  }
-}
-```
-
-#### Sample Minimal API Endpoint (`TasksEndpoints.cs`)
-```csharp
-app.MapPost("/api/tasks", async (CreateTaskDto dto, IMediator mediator) =>
-{
-    var result = await mediator.Send(new CreateTask.Command(dto));
-    return Results.Created($"/api/tasks/{result.Id}", result);
-})
-.RequireAuthorization();
-```
-
-#### PostgreSQL Table (EF Core Migration)
-- `Tasks`: id (PK), title, description, completed, createdAt, updatedAt, userId (FK)
-- `Users`: id (PK), username, passwordHash, refreshTokens
-
----
-
-### 9. Full Sequence of Steps
-
-1. Scaffold backend and frontend projects as above.
-2. Add and configure all required packages.
-3. Implement domain, application, infrastructure, and API layers.
-4. Implement Angular features, services, and UI.
-5. Configure Aspire AppHost with all services and environment variables.
-6. Run migrations to set up the database.
-7. Start Aspire AppHost to run all services.
-8. Test end-to-end functionality.
-
----
-
 ### Further Considerations
 
-1. Would you like a sample GitHub Actions CI/CD workflow?
-2. Should the template include Dockerfiles for API and frontend for standalone use?
-3. Do you want sample test files for backend and frontend included?
+1. GitHub Actions CI/CD workflow
